@@ -1,0 +1,9 @@
+/result
+/result-*
+/.direnv/
+/.asgrep/
+*.swp
+*.swo
+*.un~
+.ruff_cache/
+__pycache__/

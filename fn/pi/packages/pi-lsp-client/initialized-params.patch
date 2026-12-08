@@ -1,0 +1,5 @@
+--- a/src/lsp/connection.ts
++++ b/src/lsp/connection.ts
+@@ -62 +62 @@
+-		await this.sendNotification("initialized");
++		await this.sendNotification("initialized", {});

@@ -1,0 +1,103 @@
+{
+  "$schema": "https://pi.dev/schemas/models.schema.json",
+  "providers": {
+    "deepseek": {
+      "baseUrl": "https://api.deepseek.com",
+      "api": "openai-completions",
+      "apiKey": "!cat /run/secrets/deepseek_api_key",
+      "models": [
+        {
+          "id": "deepseek-flash",
+          "name": "DeepSeek v4.1 Flash",
+          "reasoning": true,
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1000000,
+          "maxTokens": 384000
+        }
+      ]
+    },
+    "cf": {
+      "baseUrl": "https://ai.ity.moe/v1",
+      "api": "openai-completions",
+      "apiKey": "!cat /run/secrets/cf_relay_api_key",
+      "models": [
+        {
+          "id": "deepseek/deepseek-v4.1-flash",
+          "name": "DeepSeek v4.1 Flash",
+          "reasoning": true,
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1000000,
+          "maxTokens": 384000
+        }
+      ]
+    },
+    "openscale": {
+      "baseUrl": "https://app.openscale.so/v1",
+      "api": "openai-completions",
+      "apiKey": "!cat /run/secrets/openscale_api_key",
+      "models": [
+        {
+          "id": "deepseek/deepseek-v4.1-flash",
+          "name": "DeepSeek V4.1 Flash (OpenScale)",
+          "reasoning": true,
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1048568,
+          "maxTokens": 384000
+        },
+        {
+          "id": "deepseek/deepseek-v4.1-flash-1017",
+          "name": "DeepSeek V4.1 Flash 1017 (OpenScale)",
+          "reasoning": true,
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1048568,
+          "maxTokens": 384000
+        },
+        {
+          "id": "deepseek/deepseek-v4.1-flash-0910",
+          "name": "DeepSeek V4.1 Flash 0910 (OpenScale)",
+          "reasoning": true,
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1048568,
+          "maxTokens": 384000
+        },
+        {
+          "id": "z-ai/glm-5.3-flash",
+          "name": "GLM 5.3 Flash (OpenScale)",
+          "reasoning": true,
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1048576,
+          "maxTokens": 131072
+        },
+        {
+          "id": "z-ai/glm-5.3-flash-0828",
+          "name": "GLM 5.3 Flash 0828 (OpenScale)",
+          "reasoning": true,
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1048576,
+          "maxTokens": 131072
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "policies": {
+    "DefaultDownloadDirectory": "/home/cuskiy/Downloads/firefox",
+    "SanitizeOnShutdown": {
+      "Cache": true,
+      "Cookies": true,
+      "Downloads": true,
+      "FormData": true,
+      "History": true,
+      "Sessions": true,
+      "SiteSettings": true,
+      "OfflineApps": true,
+      "Locked": true
+    },
+    "ManagedBookmarks": [
+      { "name": "toys.whereis.social", "url": "https://toys.whereis.social/" }
+    ],
+    "SearchEngines": { "Default": "DuckDuckGo" }
+  }
+}

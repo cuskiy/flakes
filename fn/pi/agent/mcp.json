@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "github": {
+      "exposure": "hidden",
+      "headers": {
+        "X-MCP-Readonly": "true",
+        "Authorization": "!token=$(cat /run/secrets/github_token) && test -n \"$token\" && printf 'Bearer %s' \"$token\""
+      },
+      "toolExposure": {
+        "get_commit": "deferred",
+        "get_file_contents": "direct",
+        "list_commits": "deferred",
+        "list_issues": "deferred",
+        "list_pull_requests": "deferred",
+        "search_code": "direct",
+        "search_issues": "deferred",
+        "search_pull_requests": "deferred"
+      },
+      "url": "https://api.githubcopilot.com/mcp/"
+    }
+  }
+}

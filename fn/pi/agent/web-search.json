@@ -1,0 +1,12 @@
+{
+  "searchRouting": {
+    "providers": ["exa", "keenable"],
+    "fallbackOn": ["quota", "network", "transient", "invalid-response", "empty", "domain-miss"],
+    "timeoutMs": 30000
+  },
+  "webSearch": { "allowedProviders": ["exa", "keenable"] },
+  "toolActivation": "eager",
+  "maxInlineContentChars": 8000,
+  "allowBrowserCookies": false,
+  "fetchRouting": { "providers": ["http"], "allowRemoteHostedProviders": false }
+}

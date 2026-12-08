@@ -1,0 +1,90 @@
+name: Update server nixpkgs
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * *' # UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-server-nixpkgs
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref_name == github.event.repository.default_branch && github.ref_type == 'branch'
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.push.outputs.revision }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: DeterminateSystems/nix-installer-action@main
+
+      - run: nix flake update nixpkgs-unstable
+
+      - name: Commit and push the updated lock
+        id: push
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- flake.lock; then
+            echo "Server nixpkgs is already up to date."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- flake.lock
+          git commit -m 'flake: update nixpkgs-unstable' -- flake.lock
+          git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: update
+    if: needs.update.outputs.revision != ''
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.update.outputs.revision }}
+          persist-credentials: false
+      - uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Configure SSH for nca
+        env:
+          DEPLOY_IP: ${{ secrets.NCA_DEPLOY_IP }}
+          DEPLOY_KEY: ${{ secrets.NCA_DEPLOY_SSH_KEY }}
+          HOST_KEY: ${{ vars.NCA_SSH_KNOWN_HOSTS }}
+        run: |
+          set -eu
+          : "${DEPLOY_IP:?Missing deploy IP}" "${DEPLOY_KEY:?Missing deploy key}" "${HOST_KEY:?Missing pinned host key}"
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/nca-deploy
+          printf '%s\n' "$HOST_KEY" > ~/.ssh/nca-known-hosts
+          cat >> ~/.ssh/config <<EOF
+          Host nca
+            HostName $DEPLOY_IP
+            HostKeyAlias nca
+            IdentityFile ~/.ssh/nca-deploy
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            UserKnownHostsFile ~/.ssh/nca-known-hosts
+            BatchMode yes
+          EOF
+
+      - name: Build on nca and activate
+        run: nix shell --inputs-from . nixpkgs-unstable#openssh nixpkgs-unstable#deploy-rs -c deploy --skip-checks .#nca.system
+
+      - name: Remove deploy key
+        if: always()
+        run: rm -f ~/.ssh/nca-deploy

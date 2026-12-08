@@ -1,0 +1,75 @@
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -161,4 +161,8 @@
+ 		description: "Inspect active LSP servers, install or warm up servers",
+ 		handler: async (rawArgs, ctx) => {
++			if (!ctx.isProjectTrusted()) {
++				ctx.ui.notify("Trust this project before using /lsp.", "warning");
++				return;
++			}
+ 			const args = rawArgs.trim();
+ 
+@@ -218,4 +222,5 @@
+ 	ctx: ExtensionContext,
+ ): Promise<PostEditToolResultHandlerResult | undefined> {
++	if (!ctx.isProjectTrusted()) return;
+ 	const result = await appendPostEditDiagnostics(event, async (filePath) => {
+ 		const result = await lsp_diagnostics.execute(
+--- a/src/lsp/tools/diagnostics.ts
++++ b/src/lsp/tools/diagnostics.ts
+@@ -44,5 +44,6 @@
+ 		"Works for both single files and directories - file extension is auto-detected for directories.",
+ 	parameters: Params,
+-	async execute(_toolCallId, params, signal, _onUpdate, _ctx) {
++	async execute(_toolCallId, params, signal, _onUpdate, ctx) {
++		if (!ctx.isProjectTrusted()) throw new Error("Trust this project before starting an LSP server.");
+ 		try {
+ 			const absPath = resolve(params.filePath);
+--- a/src/lsp/tools/find-references.ts
++++ b/src/lsp/tools/find-references.ts
+@@ -31,5 +31,6 @@
+ 	description: "Find ALL usages/references of a symbol across the entire workspace.",
+ 	parameters: Params,
+-	async execute(_toolCallId, params, signal, _onUpdate, _ctx) {
++	async execute(_toolCallId, params, signal, _onUpdate, ctx) {
++		if (!ctx.isProjectTrusted()) throw new Error("Trust this project before starting an LSP server.");
+ 		try {
+ 			const result = await withLspClient<Location[]>(
+--- a/src/lsp/tools/goto-definition.ts
++++ b/src/lsp/tools/goto-definition.ts
+@@ -27,5 +27,6 @@
+ 	description: "Jump to symbol definition. Find WHERE something is defined.",
+ 	parameters: Params,
+-	async execute(_toolCallId, params, signal, _onUpdate, _ctx) {
++	async execute(_toolCallId, params, signal, _onUpdate, ctx) {
++		if (!ctx.isProjectTrusted()) throw new Error("Trust this project before starting an LSP server.");
+ 		try {
+ 			const result = await withLspClient<Location | LocationLink | Array<Location | LocationLink> | null>(
+--- a/src/lsp/tools/rename.ts
++++ b/src/lsp/tools/rename.ts
+@@ -46,5 +46,6 @@
+ 	description: "Check if rename is valid at a given position. Use BEFORE lsp_rename.",
+ 	parameters: PrepareParams,
+-	async execute(_toolCallId, params, signal, _onUpdate, _ctx) {
++	async execute(_toolCallId, params, signal, _onUpdate, ctx) {
++		if (!ctx.isProjectTrusted()) throw new Error("Trust this project before starting an LSP server.");
+ 		try {
+ 			const result = await withLspClient<PrepareRenameResult | PrepareRenameDefaultBehavior | Range | null>(
+@@ -91,5 +92,6 @@
+ 	parameters: RenameParams,
+ 	executionMode: "sequential",
+-	async execute(_toolCallId, params, signal, _onUpdate, _ctx) {
++	async execute(_toolCallId, params, signal, _onUpdate, ctx) {
++		if (!ctx.isProjectTrusted()) throw new Error("Trust this project before starting an LSP server.");
+ 		try {
+ 			const edit = await withLspClient<WorkspaceEdit | null>(
+--- a/src/lsp/tools/symbols.ts
++++ b/src/lsp/tools/symbols.ts
+@@ -39,5 +39,6 @@
+ 		"Use scope='document' for a file outline, scope='workspace' for project-wide symbol search.",
+ 	parameters: Params,
+-	async execute(_toolCallId, params, signal, _onUpdate, _ctx) {
++	async execute(_toolCallId, params, signal, _onUpdate, ctx) {
++		if (!ctx.isProjectTrusted()) throw new Error("Trust this project before starting an LSP server.");
+ 		const scope = params.scope as "document" | "workspace";
+ 		try {
