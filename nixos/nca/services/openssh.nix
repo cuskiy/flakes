@@ -5,6 +5,7 @@
   ];
   services.openssh = {
     enable = true;
+    openFirewall = false; # Port 22 is allowed by the host nftables table.
     hostKeys = [
       {
         type = "mldsa44-ed25519";

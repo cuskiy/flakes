@@ -13,6 +13,8 @@
       server_name = "ity.moe";
       address = [ "127.0.0.1" ];
       allow_registration = true;
+      allow_announcements_check = false;
+      admin_room_notices = false;
       new_user_displayname_suffix = "";
       well_known.client = "https://matrix.ity.moe";
       oauth = {
