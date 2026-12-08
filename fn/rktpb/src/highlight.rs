@@ -1,9 +1,30 @@
 use std::io;
 
 use syntect::highlighting::{Theme, ThemeSet};
-use syntect::parsing::SyntaxSet;
+use syntect::parsing::{SyntaxDefinition, SyntaxSet};
 
+// Menu order: common formats first, then the remaining extensions.
 pub const HIGHLIGHT_EXTS: &[&str] = &[
+    "txt",
+    "nix",
+    "sh",
+    "py",
+    "rs",
+    "cpp",
+    "c",
+    "js",
+    "json",
+    "md",
+    "html",
+    "css",
+    "yaml",
+    "go",
+    "java",
+    "sql",
+    "lua",
+    "rb",
+    "php",
+    "bash",
     "Appfile",
     "Appraisals",
     "Berksfile",
@@ -39,13 +60,11 @@ pub const HIGHLIGHT_EXTS: &[&str] = &[
     "as",
     "asa",
     "asp",
-    "bash",
     "bat",
     "bib",
     "bsh",
     "build",
     "builder",
-    "c",
     "c++",
     "capfile",
     "cc",
@@ -57,10 +76,8 @@ pub const HIGHLIGHT_EXTS: &[&str] = &[
     "cmd",
     "config.ru",
     "cp",
-    "cpp",
     "cpy",
     "cs",
-    "css",
     "css.erb",
     "css.liquid",
     "csx",
@@ -82,7 +99,6 @@ pub const HIGHLIGHT_EXTS: &[&str] = &[
     "fcgi",
     "fish",
     "gemspec",
-    "go",
     "gradle",
     "groovy",
     "gv",
@@ -98,25 +114,20 @@ pub const HIGHLIGHT_EXTS: &[&str] = &[
     "hs",
     "htc",
     "htm",
-    "html",
     "html.erb",
     "hxx",
     "inc",
     "inl",
     "ipp",
     "irbrc",
-    "java",
     "jbuilder",
-    "js",
     "js.erb",
-    "json",
     "jsp",
     "l",
     "lhs",
     "lisp",
     "lsp",
     "ltx",
-    "lua",
     "m",
     "mak",
     "make",
@@ -124,7 +135,6 @@ pub const HIGHLIGHT_EXTS: &[&str] = &[
     "markdn",
     "markdown",
     "matlab",
-    "md",
     "mdown",
     "mk",
     "ml",
@@ -137,7 +147,6 @@ pub const HIGHLIGHT_EXTS: &[&str] = &[
     "p",
     "pas",
     "patch",
-    "php",
     "php3",
     "php4",
     "php5",
@@ -155,7 +164,6 @@ pub const HIGHLIGHT_EXTS: &[&str] = &[
     "pxd.in",
     "pxi",
     "pxi.in",
-    "py",
     "py3",
     "pyi",
     "pyw",
@@ -165,7 +173,6 @@ pub const HIGHLIGHT_EXTS: &[&str] = &[
     "rabl",
     "rails",
     "rake",
-    "rb",
     "rbx",
     "rd",
     "re",
@@ -173,7 +180,6 @@ pub const HIGHLIGHT_EXTS: &[&str] = &[
     "rhtml",
     "rjs",
     "rpy",
-    "rs",
     "rss",
     "rst",
     "ruby.rail",
@@ -185,10 +191,8 @@ pub const HIGHLIGHT_EXTS: &[&str] = &[
     "scm",
     "sconstruct",
     "script editor",
-    "sh",
     "shtml",
     "simplecov",
-    "sql",
     "sql.erb",
     "ss",
     "sty",
@@ -201,13 +205,11 @@ pub const HIGHLIGHT_EXTS: &[&str] = &[
     "tld",
     "tmpl",
     "tpl",
-    "txt",
     "wscript",
     "xhtml",
     "xml",
     "xsd",
     "xslt",
-    "yaml",
     "yaws",
     "yml",
     "zsh",
@@ -221,14 +223,18 @@ pub struct Highlighter {
 impl Highlighter {
     pub fn default() -> Option<Self> {
         let mut reader = io::Cursor::new(include_str!("../static/GitHub.tmtheme"));
+        let mut syntaxes = SyntaxSet::load_defaults_newlines().into_builder();
+        syntaxes.add(SyntaxDefinition::load_from_str(
+            include_str!("../syntaxes/Nix.sublime-syntax"), true, Some("Nix"),
+        ).ok()?);
         Some(Highlighter {
             theme: ThemeSet::load_from_reader(&mut reader).ok()?,
-            syntaxes: SyntaxSet::load_defaults_newlines(),
+            syntaxes: syntaxes.build(),
         })
     }
 
     pub fn contains(ext: &str) -> bool {
-        HIGHLIGHT_EXTS.binary_search(&ext).is_ok()
+        HIGHLIGHT_EXTS.contains(&ext)
     }
 
     pub fn highlight(&self, code: &str, lang: &str) -> io::Result<String> {
@@ -238,6 +244,18 @@ impl Highlighter {
             .unwrap_or_else(|| self.syntaxes.find_syntax_plain_text());
         syntect::html::highlighted_html_for_string(code, &self.syntaxes, syntax, &self.theme)
             .map_err(io::Error::other)
+    }
+
+    pub fn highlight_body(&self, source: &str, lang: &str) -> io::Result<String> {
+        use syntect::{easy::HighlightLines, html::{append_highlighted_html_for_styled_line, IncludeBackground}, util::LinesWithEndings};
+        let syntax = self.syntaxes.find_syntax_by_token(lang).unwrap_or_else(|| self.syntaxes.find_syntax_plain_text());
+        let mut highlighter = HighlightLines::new(syntax, &self.theme);
+        let mut html = String::new();
+        for line in LinesWithEndings::from(source) {
+            let spans = highlighter.highlight_line(line, &self.syntaxes).map_err(io::Error::other)?;
+            append_highlighted_html_for_styled_line(&spans, IncludeBackground::No, &mut html).map_err(io::Error::other)?;
+        }
+        Ok(html)
     }
 
     pub fn render_markdown(&self, markdown: &str) -> io::Result<String> {

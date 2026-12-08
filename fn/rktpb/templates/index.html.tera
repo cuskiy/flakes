@@ -1,11 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Paste · ity.moe</title><link rel="stylesheet" href="/site.css"></head>
-<body><main><p class="eyebrow">ITY.MOE / TOOLS</p><h1>Paste</h1>
-<p>Share text from a shell, or <a href="/web">open the editor</a>.</p>
-<h2>Upload</h2>
+<body><main class="guide">
+<nav aria-label="Paste tools"><a class="open-editor" href="/web">Open editor <span aria-hidden="true">↗</span></a>
+<a class="source" href="https://github.com/cuskiy/flakes/tree/main/fn/rktpb" aria-label="Application source code" title="Application source code">&lt;/&gt;</a></nav>
+<section aria-labelledby="upload"><h2 id="upload">Upload</h2>
 {% if os == "windows" %}<pre>Invoke-RestMethod -Uri "{{ config.server_url }}" -Method Post -InFile .\file.txt</pre>{% else %}<pre>curl --data-binary @file.txt {{ config.server_url }}/</pre>{% endif %}
-<p>A successful upload returns its link. HTTP 206 means the paste reached the upload limit and only its prefix was saved.</p>
-<h2>Read &amp; delete</h2><p>Open the link for plain text. Append <code>.rs</code> for highlighted Rust or <code>.md</code> for Markdown.</p>
-<pre>curl -X DELETE {{ config.server_url }}/&lt;id&gt;</pre>
-<footer>Public paste service · Anyone with the link can delete a paste. · <a href="https://github.com/cuskiy/flakes/tree/main/fn/rktpb">Source (AGPL-3.0)</a></footer></main></body></html>
+<p>A successful upload returns its link. HTTP 206 means only the part within the upload limit was saved.</p></section>
+<section aria-labelledby="read"><h2 id="read">Read &amp; delete</h2>
+<p>A bare link shows readable text as-is or downloads binary data. Append <code>.txt</code> for numbered text, <code>.rs</code> for highlighted Rust, or <code>.md</code> for Markdown. Unknown formats download.</p>
+<pre>curl -X DELETE {{ config.server_url }}/&lt;id&gt;</pre></section>
+</main></body></html>

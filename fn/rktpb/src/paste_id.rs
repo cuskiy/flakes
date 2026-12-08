@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use rand::distr::{Alphanumeric, SampleString};
 
 use rocket::http::uri::{self, fmt::UriDisplay};
-use rocket::http::{ContentType, RawStr, impl_from_uri_param_identity};
+use rocket::http::{RawStr, impl_from_uri_param_identity};
 use rocket::request::FromParam;
 use rocket::serde::{Serialize, Serializer};
 
@@ -25,18 +25,6 @@ impl<'a> PasteId<'a> {
     /// The extension of the paste ID, if there is any.
     pub fn ext(&self) -> Option<&str> {
         self.1
-    }
-
-    /// The Content-Type of the paste ID based on the extension, if any.
-    pub fn content_type(&self) -> Option<ContentType> {
-        fn is_browser_executable(ct: &ContentType) -> bool {
-            ct.is_html() || ct.is_javascript() || ct.is_css()
-        }
-
-        match self.ext().and_then(ContentType::from_extension) {
-            Some(ref ct) if is_browser_executable(ct) => None,
-            other => other,
-        }
     }
 
     /// Where the paste with this ID should be stored.

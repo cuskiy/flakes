@@ -1,8 +1,8 @@
 use std::{io, path::Path};
 
 use rocket::fs::TempFile;
-use rocket::http::{ContentType, Header};
-use rocket::tokio::fs::File;
+use rocket::http::ContentType;
+use rocket::State;
 
 use crate::{Config, PasteId};
 
@@ -14,9 +14,8 @@ pub fn name<'a>(file: &'a TempFile<'_>) -> Option<&'a str> {
     })
 }
 
-fn presentation(name: &str) -> (ContentType, &'static str) {
-    let extension = Path::new(name).extension().and_then(|s| s.to_str()).unwrap_or_default();
-    let mime = match extension.to_ascii_lowercase().as_str() {
+pub fn media_type(extension: &str) -> Option<ContentType> {
+    let mime = match extension {
         "png" => "image/png",
         "jpg" | "jpeg" => "image/jpeg",
         "gif" => "image/gif",
@@ -30,24 +29,15 @@ fn presentation(name: &str) -> (ContentType, &'static str) {
         "ogg" => "audio/ogg",
         "mp4" => "video/mp4",
         "webm" => "video/webm",
-        "txt" => return (ContentType::Plain, "inline"),
-        _ => return (ContentType::Binary, "attachment"),
+        _ => return None,
     };
-    (ContentType::parse_flexible(mime).expect("static MIME type"), "inline")
+    ContentType::parse_flexible(mime)
 }
 
-#[derive(Responder)]
-pub struct Attachment(File, ContentType, Header<'static>, Header<'static>);
-
 #[get("/file/<id>/<filename>")]
-pub async fn open(id: PasteId<'_>, filename: &str, config: &Config) -> io::Result<Option<Attachment>> {
-    let file = match File::open(id.file_path(config)).await {
-        Ok(file) => file,
-        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
-        Err(e) => return Err(e),
-    };
-    let (content_type, disposition) = presentation(filename);
-    Ok(Some(Attachment(file, content_type, Header::new("Content-Disposition", disposition), Header::new("X-Content-Type-Options", "nosniff"))))
+pub async fn open(id: PasteId<'_>, filename: &str, config: &Config, highlighter: &State<crate::Highlighter>) -> io::Result<Option<crate::preview::Preview>> {
+    let ext = Path::new(filename).extension().and_then(|s| s.to_str());
+    crate::preview::serve(id.file_path(config), &id, ext, highlighter).await
 }
 
 #[delete("/file/<id>/<_filename>")]

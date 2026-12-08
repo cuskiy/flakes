@@ -1,4 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Markdown · ity.moe</title><link rel="stylesheet" href="/site.css"></head>
-<body><main><header><a href="/web">paste</a> / {{ id }} · <a href="/{{ id }}">raw</a></header><article>{{ content | safe }}</article></main></body></html>
+<title>Markdown · ity.moe</title><link rel="stylesheet" href="/site.css"><script defer src="/copy.js"></script></head>
+<body><main><header class="preview-tools"><span><a href="/web">Paste</a> / {{ id }}</span><span><a href="/{{ id }}">Raw</a> <button type="button" id="copy" hidden>Copy source</button></span></header>
+<article>{{ content | safe }}</article><template id="source">{{ source }}</template><span id="copy-status" role="status"></span>
+</main></body></html>

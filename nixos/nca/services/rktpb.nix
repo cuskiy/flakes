@@ -111,8 +111,8 @@ in
     header Cache-Control "no-store"
     @editor path /web /web/
     @other not path /web /web/
-    header @editor Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
-    header @other Content-Security-Policy "media-src 'self'; default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' https:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+    header @editor Content-Security-Policy "default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+    header @other Content-Security-Policy "script-src https://${domain}/copy.js; media-src 'self'; default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' https:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
     reverse_proxy 127.0.0.1:8017
   '';
 }

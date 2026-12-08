@@ -18,6 +18,23 @@ pkgs.testers.runNixOSTest {
     machine.succeed("test $(findmnt -nro FSTYPE -T /var/lib/rktpb/uploads) = ext4")
     machine.succeed("test $(stat -c %s /persist/var/lib/rktpb-disk/pastes.ext4) = 33554432")
     url = 'http://127.0.0.1:8017'
+    # Exercise the real HTTP response bodies and headers, not just the Rocket responder.
+    machine.succeed("echo iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAADUlEQVR4AQECAP3/AAAAAgABfgUN0gAAAABJRU5ErkJggg== | base64 -d >/tmp/original.png")
+    status = machine.succeed(f"curl -sS -o /tmp/png-link -w '%{{http_code}}' --data-binary @/tmp/original.png {url}/")
+    assert status.strip() == '201', status
+    link = machine.succeed("cat /tmp/png-link").strip()
+    prefix = 'https://pb.ity.moe/'
+    assert link.startswith(prefix), link
+    paste_id = link[len(prefix):]
+    assert paste_id.isascii() and paste_id.isalnum(), paste_id
+    for suffix, mime, disposition in [("", "application/octet-stream", "attachment"), ('.png', 'image/png', 'inline')]:
+        status = machine.succeed(f"curl -sS -D /tmp/headers -o /tmp/received -w '%{{http_code}}' {url}/{paste_id}{suffix}")
+        assert status.strip() == '200', status
+        headers = machine.succeed("cat /tmp/headers").lower().splitlines()
+        assert f'content-type: {mime}' in headers, headers
+        assert f'content-disposition: {disposition}' in headers, headers
+        machine.succeed("cmp /tmp/original.png /tmp/received")
+    machine.succeed(f"curl -fsS -X DELETE {url}/{paste_id}")
     machine.succeed(f"head -c 393217 /dev/zero >/tmp/oversize; test $(curl -sS -o /tmp/link -w '%{{http_code}}' --data-binary @/tmp/oversize {url}/) = 206")
     clipped = machine.succeed("cat /tmp/link").split('/')[-1]
     machine.succeed(f"test $(curl -fsS {url}/{clipped} | wc -c) = 393216; curl -fsS -X DELETE {url}/{clipped}")

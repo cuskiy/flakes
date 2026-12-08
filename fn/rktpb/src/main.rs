@@ -7,6 +7,7 @@ mod cors;
 mod highlight;
 mod os_header;
 mod paste_id;
+mod preview;
 
 use rocket::tokio::{fs, io};
 use rocket_dyn_templates::{Template, context};
@@ -16,7 +17,7 @@ use rocket::data::Capped;
 use rocket::fairing::AdHoc;
 use rocket::form::Form;
 use rocket::fs::{FileServer, TempFile};
-use rocket::http::{ContentType, Status};
+use rocket::http::Status;
 use rocket::request::FlashMessage;
 use rocket::response::Redirect;
 
@@ -25,13 +26,6 @@ use cors::Cors;
 use highlight::{HIGHLIGHT_EXTS, Highlighter};
 use os_header::ClientOs;
 use paste_id::PasteId;
-
-#[derive(Responder)]
-pub enum Paste {
-    Highlighted(Template),
-    Regular(Vec<u8>, ContentType),
-    Markdown(Template),
-}
 
 #[derive(Debug, FromForm)]
 struct PasteForm<'r> {
@@ -122,34 +116,8 @@ async fn get(
     id: PasteId<'_>,
     highlighter: &State<Highlighter>,
     config: &Config,
-) -> io::Result<Option<Paste>> {
-    let path = id.file_path(config);
-    let data = match fs::read(path).await {
-        Ok(data) => data,
-        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
-        Err(e) => return Err(e),
-    };
-    let paste = match id.ext() {
-        Some("md" | "mdown" | "markdown") => {
-            let string = String::from_utf8_lossy(&data);
-            let content = highlighter.render_markdown(&string)?;
-            Paste::Markdown(Template::render(
-                "markdown.html",
-                context! { config, id, content },
-            ))
-        }
-        Some(ext) if Highlighter::contains(ext) => {
-            let string = String::from_utf8_lossy(&data);
-            let content = highlighter.highlight(&string, ext)?;
-            Paste::Highlighted(Template::render(
-                "code.html",
-                context! { config, id, content },
-            ))
-        }
-        _ => Paste::Regular(data, id.content_type().unwrap_or(ContentType::Plain)),
-    };
-
-    Ok(Some(paste))
+) -> io::Result<Option<preview::Preview>> {
+    preview::serve(id.file_path(config), &id, id.ext(), highlighter).await
 }
 
 #[get("/")]
@@ -196,6 +164,7 @@ fn app(settings: rocket::figment::Figment) -> rocket::Rocket<rocket::Build> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rocket::http::ContentType;
     use rocket::local::asynchronous::Client;
 
     #[rocket::async_test]
@@ -252,6 +221,41 @@ mod tests {
             assert_eq!(response.into_bytes().await.unwrap(), b"\0sample");
             assert_eq!(client.delete(&path).dispatch().await.status(), Status::Ok);
             assert_eq!(client.get(&path).dispatch().await.status(), Status::NotFound);
+        }
+    }
+
+
+    #[rocket::async_test]
+    async fn raw_and_preview_keep_binary_out_of_text_views() {
+        let dir = tempfile::tempdir().unwrap();
+        let client = Client::tracked(app(Config::figment().merge(("upload_dir", dir.path()))))
+            .await.unwrap();
+        let source = "<b>one</b>\n\nthree\n";
+        fs::write(dir.path().join("example"), source).await.unwrap();
+        for path in ["/example", "/file/example/README"] {
+            let response = client.get(path).dispatch().await;
+            assert_eq!(response.content_type(), Some(ContentType::Plain));
+            assert_eq!(response.headers().get_one("X-Content-Type-Options"), Some("nosniff"));
+            assert_eq!(response.into_string().await.as_deref(), Some(source));
+        }
+        for path in ["/example.txt", "/file/example/sample.txt"] {
+            let html = client.get(path).dispatch().await.into_string().await.unwrap();
+            assert!(html.contains("data-lines=\"1\n2\n3\""));
+            assert!(html.contains("&lt;b&gt;"));
+            assert!(!html.contains("<b>one</b>"));
+        }
+        for path in ["/example.unknown", "/file/example/page.html"] {
+            let response = client.get(path).dispatch().await;
+            assert_eq!(response.headers().get_one("Content-Disposition"), Some("attachment"));
+            assert_eq!(response.into_string().await.as_deref(), Some(source));
+        }
+        let bytes: &[u8] = b"abc\0\xff";
+        fs::write(dir.path().join("example"), bytes).await.unwrap();
+        for path in ["/example", "/example.rs", "/example.md", "/file/example/README"] {
+            let response = client.get(path).dispatch().await;
+            assert_eq!(response.content_type(), Some(ContentType::Binary));
+            assert_eq!(response.headers().get_one("Content-Disposition"), Some("attachment"));
+            assert_eq!(response.into_bytes().await.unwrap(), bytes);
         }
     }
 

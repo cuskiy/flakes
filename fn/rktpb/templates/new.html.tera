@@ -1,15 +1,17 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>New paste · ity.moe</title><link rel="stylesheet" href="/site.css"><script defer src="/picker.js"></script></head>
-<body><main><p class="eyebrow">ITY.MOE / PASTE</p><h1>New paste</h1>
-<p>Share text or one file. Anyone with its link can read or delete it.</p>
+<body><main aria-label="Paste editor">
 {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-<form method="post" action="/web" enctype="multipart/form-data">
-<label for="attachment">File</label> <input type="file" id="attachment" name="attachment">
-<button id="clear-file" type="button" hidden>Clear file</button>
-<p><label for="content">Text or code</label>
-<textarea id="content" name="content" rows="15" placeholder="Paste something here…"></textarea></p>
-<div class="actions"><label for="ext">View text as</label><select id="ext" name="ext">
+<div class="editor"><form id="file-form" class="file-row" method="post" action="/web" enctype="multipart/form-data">
+<label for="attachment">File</label><input type="file" id="attachment" name="attachment" required>
+<span class="file-selection"><span id="file-name"></span><button id="clear-file" type="reset" aria-label="Clear file" title="Clear file"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span>
+<button id="share-file" type="submit">Share file</button></form>
+<form id="text-form" method="post" action="/web" enctype="multipart/form-data">
+<label for="content">Text or code</label>
+<textarea id="content" name="content" rows="11" required spellcheck="false" placeholder="Paste text or drop in a snippet…"></textarea>
+<div class="actions"><div class="language"><label for="ext" hidden>Language</label><select id="ext" name="ext">
 {% for ext in extensions %}<option value="{{ ext }}"{% if ext == "txt" %} selected{% endif %}>{{ ext }}</option>{% endfor %}
-</select><button type="submit">Share</button></div></form>
-<footer><a href="/">Command line &amp; API</a></footer></main></body></html>
+</select></div><button id="share" type="submit" aria-label="Send" title="Send"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21 3-6.5 18-4-7.5L3 9.5 21 3Zm0 0L10.5 13.5"/></svg></button></div></form></div>
+<p class="hint"><a href="/">Home</a></p>
+</main></body></html>
