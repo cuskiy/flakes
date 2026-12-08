@@ -53,7 +53,7 @@ jobs:
     needs: update
     if: needs.update.outputs.revision != ''
     runs-on: ubuntu-latest
-    environment: production
+    environment: nca 
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
