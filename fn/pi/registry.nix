@@ -12,6 +12,7 @@ in
     packages.pi-ast-sgrep
     packages.pi-context-view
     packages.pi-copy-message
+    packages.pi-mono-btw
     packages.pi-processes
     packages.pi-nix-build
     packages.pi-lsp-client
