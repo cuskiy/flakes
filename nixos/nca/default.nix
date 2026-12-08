@@ -7,8 +7,7 @@
     ./disk.nix
     ./network.nix
     ./services/openssh.nix
-    ./services/rktpb.nix
-    ./services/stagit.nix
+    ./services/rktpb
     ./services/continuwuity.nix
     ./services/caddy.nix
     ./services/dex.nix

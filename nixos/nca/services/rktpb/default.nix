@@ -1,7 +1,7 @@
 { pkgs, ... }:
 let
   domain = "pb.ity.moe";
-  package = pkgs.callPackage ../../../fn/rktpb/package.nix { };
+  package = pkgs.callPackage ../../../../fn/rktpb/package.nix { };
   disk = "/persist/var/lib/rktpb-disk";
   image = "${disk}/pastes.ext4";
   mount = "/var/lib/rktpb";
@@ -12,12 +12,12 @@ let
       pkgs.coreutils
       pkgs.e2fsprogs
     ];
-    text = builtins.readFile ./rktpb-image.sh;
+    text = builtins.readFile ./image.sh;
   };
   clear = pkgs.writeShellApplication {
     name = "rktpb-clear";
     runtimeInputs = [ pkgs.findutils ];
-    text = builtins.readFile ./rktpb-clear.sh;
+    text = builtins.readFile ./clear.sh;
   };
 in
 {

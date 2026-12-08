@@ -119,18 +119,6 @@
 
       checks = eachSystem (pkgs: {
         paste-storage = import ./nixos/nca/services/tests/paste.nix { inherit pkgs; };
-        stagit-publish =
-          pkgs.runCommand "stagit-publish-test"
-            {
-              nativeBuildInputs = [
-                pkgs.git
-                pkgs.stagit
-              ];
-            }
-            ''
-              bash ${./nixos/nca/services/tests/stagit.sh} ${./nixos/nca/services/stagit-publish.sh} ${pkgs.stagit}/share/doc/stagit
-              touch "$out"
-            '';
         nix-lint =
           pkgs.runCommand "flakes-nix-lint"
             {

@@ -3,7 +3,7 @@ pkgs.testers.runNixOSTest {
   name = "nca-paste-storage";
   requiredFeatures.kvm = false;
   nodes.machine = {
-    imports = [ ../rktpb.nix ];
+    imports = [ ../rktpb ];
     virtualisation.qemu.package = pkgs.lib.mkForce pkgs.qemu;
     virtualisation.memorySize = 768;
     environment.systemPackages = [ pkgs.curl ];
