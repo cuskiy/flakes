@@ -17,7 +17,7 @@ to build another registered host. For `nca`, add the deployment **public** key t
 
 ### Paste and read-only Git on `nca`
 
-- `pb.ity.moe/web` accepts text or one attachment (50 MB per upload); POST a file to `/` for a shareable link. The [rktpb package](pkgs/rktpb/) includes local run and Rust test commands. The host clears all published IDs at 00:00 UTC. Uploads live on a separate ext4 filesystem backed by a 10,000,000,000-byte image under `/persist/var/lib/rktpb-disk`; filesystem metadata counts toward that ceiling.
+- `pb.ity.moe/web` accepts text or one attachment (50 MB per upload); POST a file to `/` for a shareable link. The [rktpb package](fn/rktpb/) includes local run and Rust test commands. The host clears all published IDs at 00:00 UTC. Uploads live on a separate ext4 filesystem backed by a 10,000,000,000-byte image under `/persist/var/lib/rktpb-disk`; filesystem metadata counts toward that ceiling.
 - `git.ity.moe` serves only generated HTML and assets. A timer fetches the public GitHub `cuskiy/flakes` main branch after boot and every 15 minutes after the previous run finishes. The private bare clone and last published site persist under `/var/lib/stagit`; a failed update leaves the published site in place.
 
 Local ARM64 checks (no activation): `nix build .#rktpb .#checks.aarch64-linux.paste-storage .#checks.aarch64-linux.stagit-publish .#nixosConfigurations.nca.config.system.build.toplevel --no-link`. The storage test fills a reduced-size ext4 image inside a disposable VM; the Git test uses a temporary repository.

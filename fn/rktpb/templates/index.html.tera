@@ -8,4 +8,4 @@
 <p>A successful upload returns its link. HTTP 206 means the paste reached the upload limit and only its prefix was saved.</p>
 <h2>Read &amp; delete</h2><p>Open the link for plain text. Append <code>.rs</code> for highlighted Rust or <code>.md</code> for Markdown.</p>
 <pre>curl -X DELETE {{ config.server_url }}/&lt;id&gt;</pre>
-<footer>Public paste service · Anyone with the link can delete a paste. · <a href="https://github.com/cuskiy/flakes/tree/main/pkgs/rktpb">Source (AGPL-3.0)</a></footer></main></body></html>
+<footer>Public paste service · Anyone with the link can delete a paste. · <a href="https://github.com/cuskiy/flakes/tree/main/fn/rktpb">Source (AGPL-3.0)</a></footer></main></body></html>

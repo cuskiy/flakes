@@ -5,7 +5,7 @@ Maintained for `pb.ity.moe`, based on Sergio Benitez's [rktpb](https://github.co
 From the flake root, run `nix develop .#rktpb`; then:
 
 ```sh
-cd pkgs/rktpb
+cd fn/rktpb
 cargo build --locked
 cargo test --locked
 cargo clippy --locked --all-targets -- -D warnings

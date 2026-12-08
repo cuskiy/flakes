@@ -1,7 +1,7 @@
 { pkgs, ... }:
 let
   domain = "pb.ity.moe";
-  package = pkgs.callPackage ../../../pkgs/rktpb/package.nix { };
+  package = pkgs.callPackage ../../../fn/rktpb/package.nix { };
   disk = "/persist/var/lib/rktpb-disk";
   image = "${disk}/pastes.ext4";
   mount = "/var/lib/rktpb";

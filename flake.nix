@@ -105,7 +105,7 @@
       overlays.default = import ./overlay.nix;
 
       packages = eachSystem (pkgs: {
-        rktpb = pkgs.callPackage ./pkgs/rktpb/package.nix { };
+        rktpb = pkgs.callPackage ./fn/rktpb/package.nix { };
         pi-sandboxed = import ./fn/pi/nixpak.nix {
           inherit pkgs;
           mkNixPak = nixpak.lib.nixpak {
