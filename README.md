@@ -19,8 +19,9 @@ to build another registered host. For `nca`, add the deployment **public** key t
 
 The GitHub workflow **Update server nixpkgs** runs daily at 04:23 UTC or manually
 on the default branch. If `nixpkgs-unstable` changes, it pushes the lock update,
-then uses deploy-rs to build and activate that exact commit on `nca`. No change
-means no deployment. If deployment fails after the push, fix the cause and use
+then uses deploy-rs to build and activate that exact commit on `nca`. If the lock
+is unchanged, a manual run still deploys the checked-out default-branch commit;
+only scheduled runs skip deployment. If deployment fails after the push, fix the cause and use
 **Re-run failed jobs** on that run rather than starting another update.
 
 One-time setup:

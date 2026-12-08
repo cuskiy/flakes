@@ -37,6 +37,9 @@ jobs:
           set -euo pipefail
           if git diff --quiet -- flake.lock; then
             echo "Server nixpkgs is already up to date."
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+              echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            fi
             exit 0
           fi
           git config user.name 'github-actions[bot]'
