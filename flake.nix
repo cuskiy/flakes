@@ -105,6 +105,7 @@
       overlays.default = import ./overlay.nix;
 
       packages = eachSystem (pkgs: {
+        rktpb = pkgs.callPackage ./pkgs/rktpb/package.nix { };
         pi-sandboxed = import ./fn/pi/nixpak.nix {
           inherit pkgs;
           mkNixPak = nixpak.lib.nixpak {
@@ -117,6 +118,19 @@
       formatter = eachSystem (pkgs: (treefmt-nix.lib.evalModule pkgs ./treefmt.nix).config.build.wrapper);
 
       checks = eachSystem (pkgs: {
+        paste-storage = import ./nixos/nca/services/tests/paste.nix { inherit pkgs; };
+        stagit-publish =
+          pkgs.runCommand "stagit-publish-test"
+            {
+              nativeBuildInputs = [
+                pkgs.git
+                pkgs.stagit
+              ];
+            }
+            ''
+              bash ${./nixos/nca/services/tests/stagit.sh} ${./nixos/nca/services/stagit-publish.sh} ${pkgs.stagit}/share/doc/stagit
+              touch "$out"
+            '';
         nix-lint =
           pkgs.runCommand "flakes-nix-lint"
             {
@@ -137,6 +151,14 @@
       });
 
       devShells = eachSystem (pkgs: {
+        rktpb = pkgs.mkShell {
+          packages = [
+            pkgs.cargo
+            pkgs.clippy
+            pkgs.rustc
+            pkgs.rustfmt
+          ];
+        };
         default = pkgs.mkShell {
           packages = [
             pkgs.age

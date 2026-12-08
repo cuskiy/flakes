@@ -7,6 +7,8 @@
     ./disk.nix
     ./network.nix
     ./services/openssh.nix
+    ./services/rktpb.nix
+    ./services/stagit.nix
     ./services/continuwuity.nix
     ./services/caddy.nix
     ./services/dex.nix
@@ -59,6 +61,7 @@
         file = "/etc/machine-id";
         inInitrd = true;
       }
+      { file = "/var/lib/systemd/timers/stamp-rktpb-clear.timer"; }
     ];
   };
 

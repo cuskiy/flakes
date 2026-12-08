@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File uploaded · ity.moe</title><link rel="stylesheet" href="/site.css"></head>
+<body><main><h1>File uploaded</h1><p>Open or share this link:</p>
+<p><a href="{{ url }}">{{ url }}</a></p><footer><a href="/web">Share another file or paste</a></footer></main></body></html>

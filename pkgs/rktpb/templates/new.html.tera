@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New paste · ity.moe</title><link rel="stylesheet" href="/site.css"><script defer src="/picker.js"></script></head>
+<body><main><p class="eyebrow">ITY.MOE / PASTE</p><h1>New paste</h1>
+<p>Share text or one file. Anyone with its link can read or delete it.</p>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/web" enctype="multipart/form-data">
+<label for="attachment">File</label> <input type="file" id="attachment" name="attachment">
+<button id="clear-file" type="button" hidden>Clear file</button>
+<p><label for="content">Text or code</label>
+<textarea id="content" name="content" rows="15" placeholder="Paste something here…"></textarea></p>
+<div class="actions"><label for="ext">View text as</label><select id="ext" name="ext">
+{% for ext in extensions %}<option value="{{ ext }}"{% if ext == "txt" %} selected{% endif %}>{{ ext }}</option>{% endfor %}
+</select><button type="submit">Share</button></div></form>
+<footer><a href="/">Command line &amp; API</a></footer></main></body></html>

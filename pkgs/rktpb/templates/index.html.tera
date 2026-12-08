@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paste · ity.moe</title><link rel="stylesheet" href="/site.css"></head>
+<body><main><p class="eyebrow">ITY.MOE / TOOLS</p><h1>Paste</h1>
+<p>Share text from a shell, or <a href="/web">open the editor</a>.</p>
+<h2>Upload</h2>
+{% if os == "windows" %}<pre>Invoke-RestMethod -Uri "{{ config.server_url }}" -Method Post -InFile .\file.txt</pre>{% else %}<pre>curl --data-binary @file.txt {{ config.server_url }}/</pre>{% endif %}
+<p>A successful upload returns its link. HTTP 206 means the paste reached the upload limit and only its prefix was saved.</p>
+<h2>Read &amp; delete</h2><p>Open the link for plain text. Append <code>.rs</code> for highlighted Rust or <code>.md</code> for Markdown.</p>
+<pre>curl -X DELETE {{ config.server_url }}/&lt;id&gt;</pre>
+<footer>Public paste service · Anyone with the link can delete a paste. · <a href="https://github.com/cuskiy/flakes/tree/main/pkgs/rktpb">Source (AGPL-3.0)</a></footer></main></body></html>
