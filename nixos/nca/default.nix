@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, pkgs, ... }:
 {
   imports = [
     inputs.disko.nixosModules.disko
@@ -34,6 +34,7 @@
   nixpkgs.hostPlatform = "aarch64-linux";
   system.stateVersion = "26.11";
 
+  boot.kernelPackages = pkgs.linuxPackages_latest;
   boot.loader.systemd-boot.enable = true;
   boot.initrd.availableKernelModules = [
     "virtio_net"
