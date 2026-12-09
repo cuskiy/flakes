@@ -22,8 +22,14 @@
       keep-derivations = true;
 
       builders-use-substitutes = true;
-      extra-substituters = [ "https://yucic.cachix.org" ];
-      extra-trusted-public-keys = [ "yucic.cachix.org-1:lwjoRm/UiIlLPHjMJQDtw5ky/NXYSYX9rR3CygAj6Ko=" ];
+      extra-substituters = [
+        "https://cuskiy.cachix.org"
+        "https://yucic.cachix.org"
+      ];
+      extra-trusted-public-keys = [
+        "cuskiy.cachix.org-1:lvYOG5dv19Xqamz3UmrrsQmZtxpM5DfxJrqNJFPyf0A="
+        "yucic.cachix.org-1:lwjoRm/UiIlLPHjMJQDtw5ky/NXYSYX9rR3CygAj6Ko="
+      ];
       trusted-users = [
         "root"
         "cuskiy"

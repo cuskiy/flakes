@@ -1,0 +1,61 @@
+name: Update mac Asahi kernel
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 8 * * *' # UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-mac-kernel
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 350
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Update only the mac inputs
+        id: lock
+        run: |
+          set -euo pipefail
+          nix flake update nixpkgs-mac apple-silicon-support
+          if ! git diff --quiet -- flake.lock; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit and push the updated mac lock
+        if: steps.lock.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'flake: update mac kernel inputs' -- flake.lock
+          git push origin HEAD:refs/heads/main
+
+      - uses: cachix/cachix-action@v17
+        if: steps.lock.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        with:
+          name: cuskiy
+          skipPush: true
+
+      - name: Build the mac kernel and publish its closure
+        if: steps.lock.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${CACHIX_AUTH_TOKEN:?Missing Cachix write token}"
+          nix build --no-update-lock-file --out-link "$RUNNER_TEMP/asahi-kernel" \
+            .#nixosConfigurations.mac.config.boot.kernelPackages.kernel
+          cachix push cuskiy "$(readlink -f "$RUNNER_TEMP/asahi-kernel")"

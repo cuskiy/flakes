@@ -6,9 +6,9 @@ Each host has an entry point in `nixos/<host>/default.nix` and is listed in
 `flake.nix` under `nixosConfigurations`. Each host keeps its configuration local: no cross-host imports or nixpkgs profile paths.
 `modules/` is reserved for future shared modules and is not imported.
 
-`mac` and apple-silicon-support use `nixpkgs-mac`; the tools, `nca` and `image-minimal` use
-`nixpkgs-unstable`. Both track `nixos-unstable` with independent lock entries.
-Run `nix flake update nixpkgs-unstable` to update the server and tools without updating `nixpkgs-mac`.
+`nca` and the project tools share `nixpkgs-unstable-small` (the `nixos-unstable-small` channel).
+Update both with `nix flake update nixpkgs-unstable-small`. `mac` and apple-silicon-support stay
+on `nixpkgs-mac`; `image-minimal` stays on `nixpkgs-unstable`.
 
 With Nix flakes enabled, enter the development environment with `nix develop`.
 Run `just build` to build mac without activating it, or `just build <host>`
@@ -21,10 +21,19 @@ to build another registered host. For `nca`, add the deployment **public** key t
 
 Local ARM64 checks (no activation): `nix build .#rktpb .#checks.aarch64-linux.paste-storage .#nixosConfigurations.nca.config.system.build.toplevel --no-link`. The storage test fills a reduced-size ext4 image inside a disposable VM.
 
+### Asahi kernel cache for `mac`
+
+**Update mac Asahi kernel** checks `nixpkgs-mac` and `apple-silicon-support` daily at 08:00 UTC.
+When the lock changes, the workflow commits it to `main` and pushes first. The ARM runner then
+builds `nixosConfigurations.mac.config.boot.kernelPackages.kernel` from that commit and pushes
+its closure to `cuskiy.cachix.org`. A cache failure leaves the lock on `main`. A manual run also fills the cache
+if the lock is unchanged. Set the GitHub Actions secret `CACHIX_AUTH_TOKEN` to a write token for
+this cache. The workflow never activates `mac`; use `just switch` locally as before.
+
 ### Automatic `nca` deployment
 
-The GitHub workflow **Update server nixpkgs** runs daily at 04:23 UTC or manually
-on the default branch. If `nixpkgs-unstable` changes, it pushes the lock update,
+The GitHub workflow **Update server nixpkgs** runs daily at 00:00 UTC or manually
+on the default branch. If `nixpkgs-unstable-small` changes, it pushes the lock update,
 then uses deploy-rs to build and activate that exact commit on `nca`. If the lock
 is unchanged, a manual run still deploys the checked-out default-branch commit;
 only scheduled runs skip deployment. If deployment fails after the push, fix the cause and use
