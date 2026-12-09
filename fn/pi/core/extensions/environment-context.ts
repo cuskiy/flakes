@@ -1,16 +1,3 @@
-/**
- * Environment Context Extension
- *
- * Injects dynamic environment information into the system prompt so the LLM
- * knows CWD, user identity, Git status, Nix/devenv configuration, and OS
- * details before generating commands. Prevents wrong assumptions about paths,
- * package managers, and project structure.
- *
- * Hooks `before_agent_start` to gather environment state and append it as a
- * structured "Environment" section to the system prompt. Caches results per
- * session to avoid redundant subprocess calls.
- */
-
 import { exec as execCb } from "node:child_process";
 import { promisify } from "node:util";
 import { accessSync, constants } from "node:fs";
@@ -48,11 +35,6 @@ interface NixInfo {
   direnvStatus: "on" | "blocked" | "error" | "off" | "pending" | null;
   inNixShell: boolean;
 }
-
-// ── Cache ───────────────────────────────────────────────────────────────────
-
-let cachedSnapshot: EnvSnapshot | null = null;
-let cachedCwd = "";
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -176,24 +158,9 @@ async function takeSnapshot(): Promise<EnvSnapshot> {
   const cwd = process.cwd();
   const staticEnv = collectStaticEnv();
 
-  // Only re-run git/nix checks if CWD changed
-  if (cachedSnapshot && cachedCwd === cwd) {
-    return {
-      ...staticEnv,
-      git: cachedSnapshot.git,
-      nix: cachedSnapshot.nix,
-      projectKind: cachedSnapshot.projectKind,
-    };
-  }
-
   const [git, nix] = await Promise.all([collectGitInfo(cwd), collectNixInfo(cwd)]);
 
-  const projectKind = detectProjectKind(cwd);
-
-  cachedSnapshot = { ...staticEnv, git, nix, projectKind };
-  cachedCwd = cwd;
-
-  return cachedSnapshot;
+  return { ...staticEnv, git, nix, projectKind: detectProjectKind(cwd) };
 }
 
 // ── Formatter ───────────────────────────────────────────────────────────────
@@ -250,35 +217,11 @@ function formatSnapshot(snap: EnvSnapshot): string {
 // ── Extension ───────────────────────────────────────────────────────────────
 
 export default function environmentContext(pi: ExtensionAPI) {
-  pi.on("before_agent_start", async (event) => {
-    const snap = await takeSnapshot();
-    const envSection = formatSnapshot(snap);
-
-    // Prepend environment section near the top of the system prompt so it's
-    // prominent. This avoids wrong assumptions about paths, package managers,
-    // and project structure.
-    const splitMarker = "# Project Context";
-    const currentPrompt = event.systemPrompt;
-    const hasEnvSection = currentPrompt.includes("## Environment");
-
-    let newPrompt: string;
-    if (hasEnvSection) {
-      // Replace existing environment section (from previous turns)
-      newPrompt = currentPrompt.replace(/## Environment\n[\s\S]*?(?=\n## |\n# |$)/, envSection);
-    } else if (currentPrompt.includes(splitMarker)) {
-      // Insert after "# Project Context" header
-      newPrompt = currentPrompt.replace(splitMarker, `${splitMarker}\n\n${envSection}`);
-    } else {
-      // Append at end
-      newPrompt = `${currentPrompt}\n\n${envSection}`;
-    }
-
-    return { systemPrompt: newPrompt };
-  });
-
-  // Clear cache on reload
-  pi.on("session_shutdown", () => {
-    cachedSnapshot = null;
-    cachedCwd = "";
+  pi.on("session_compact", async () => {
+    const snapshot = await takeSnapshot();
+    pi.sendMessage(
+      { customType: "environment-context", content: formatSnapshot(snapshot), display: true },
+      { triggerTurn: false },
+    );
   });
 }

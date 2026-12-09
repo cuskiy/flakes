@@ -39,12 +39,6 @@ export default function discussion(pi: ExtensionAPI) {
     } });
   }
 
-  pi.on("before_agent_start", (event) => {
-    const instructions = [];
-    if (slow) instructions.push("Slow-mode is on. Discuss the task with the user; do not implement, execute commands, or delegate. Only read, grep, find, ls and questions are permitted. Wait for the user to leave slow-mode before taking action.");
-    if (!ask) instructions.push("Structured questions are off. Do not call ask_user; ask in plain text instead.");
-    if (instructions.length) return { systemPrompt: [event.systemPrompt, ...instructions].join("\n\n") };
-  });
   pi.on("tool_call", (event) => {
     if (!ask && event.toolName === "ask_user") return { block: true, reason: "ask off: ask the user in plain text." };
     if (slow && !readOnlyTools.has(event.toolName)) return { block: true, reason: "Slow-mode: discuss with the user instead of taking action." };

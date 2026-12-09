@@ -1,0 +1,45 @@
+name: Update a flake input
+
+on:
+  workflow_call:
+    inputs:
+      input:
+        type: string
+        required: true
+    outputs:
+      revision:
+        description: Commit to use, or empty for a scheduled run without changes
+        value: ${{ jobs.update.outputs.revision }}
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.lock.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Update and publish flake.lock
+        id: lock
+        shell: bash
+        env:
+          INPUT: ${{ inputs.input }}
+        run: |
+          set -euo pipefail
+          nix flake update "$INPUT"
+          if ! git diff --quiet -- flake.lock; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "flake: update $INPUT" -- flake.lock
+            git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+          elif [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
+            echo "$INPUT is already up to date."
+            exit 0
+          fi
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
