@@ -27,7 +27,7 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
       - uses: DeterminateSystems/nix-installer-action@main
 
-      - run: nix flake update nixpkgs-unstable-small
+      - run: nix flake update nixpkgs-small
 
       - name: Commit and push the updated lock
         id: push
@@ -45,7 +45,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- flake.lock
-          git commit -m 'flake: update nixpkgs-unstable-small' -- flake.lock
+          git commit -m 'flake: update nixpkgs-small' -- flake.lock
           git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"
           echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
@@ -86,7 +86,7 @@ jobs:
           EOF
 
       - name: Build on nca and activate
-        run: nix shell --inputs-from . nixpkgs-unstable-small#openssh nixpkgs-unstable-small#deploy-rs -c deploy --skip-checks .#nca.system
+        run: nix shell --inputs-from . nixpkgs-small#openssh nixpkgs-small#deploy-rs -c deploy --skip-checks .#nca.system
 
       - name: Remove deploy key
         if: always()

@@ -6,9 +6,9 @@ Each host has an entry point in `nixos/<host>/default.nix` and is listed in
 `flake.nix` under `nixosConfigurations`. Each host keeps its configuration local: no cross-host imports or nixpkgs profile paths.
 `modules/` is reserved for future shared modules and is not imported.
 
-`nca` and the project tools share `nixpkgs-unstable-small` (the `nixos-unstable-small` channel).
-Update both with `nix flake update nixpkgs-unstable-small`. `mac` and apple-silicon-support stay
-on `nixpkgs-mac`; `image-minimal` stays on `nixpkgs-unstable`.
+`mac` (including its kernel) uses `nixpkgs-mac`. The standalone Asahi kernel cache uses
+`nixpkgs-unstable` with the pinned Apple Silicon overlay. `nca`, `image-minimal`, and the project
+tools use `nixpkgs-small` (the `nixos-unstable-small` channel).
 
 With Nix flakes enabled, enter the development environment with `nix develop`.
 Run `just build` to build mac without activating it, or `just build <host>`
@@ -21,19 +21,18 @@ to build another registered host. For `nca`, add the deployment **public** key t
 
 Local ARM64 checks (no activation): `nix build .#rktpb .#checks.aarch64-linux.paste-storage .#nixosConfigurations.nca.config.system.build.toplevel --no-link`. The storage test fills a reduced-size ext4 image inside a disposable VM.
 
-### Asahi kernel cache for `mac`
+### Asahi kernel cache
 
-**Update mac Asahi kernel** checks `nixpkgs-mac` and `apple-silicon-support` daily at 08:00 UTC.
-When the lock changes, the workflow commits it to `main` and pushes first. The ARM runner then
-builds `nixosConfigurations.mac.config.boot.kernelPackages.kernel` from that commit and pushes
-its closure to `cuskiy.cachix.org`. A cache failure leaves the lock on `main`. A manual run also fills the cache
-if the lock is unchanged. Set the GitHub Actions secret `CACHIX_AUTH_TOKEN` to a write token for
-this cache. The workflow never activates `mac`; use `just switch` locally as before.
+**Update Asahi kernel cache** updates only `nixpkgs-unstable` daily at 08:00 UTC, or manually.
+When the lock changes, the workflow pushes it to `main` first, then builds `.#linux-asahi` on an
+ARM runner and uploads its closure to `cuskiy.cachix.org`. Set the GitHub Actions secret
+`CACHIX_AUTH_TOKEN` to a write token for that cache. A manual run also fills the cache when the
+lock is unchanged. This does not update `mac` or require it to use the cached kernel.
 
 ### Automatic `nca` deployment
 
 The GitHub workflow **Update server nixpkgs** runs daily at 00:00 UTC or manually
-on the default branch. If `nixpkgs-unstable-small` changes, it pushes the lock update,
+on the default branch. If `nixpkgs-small` changes, it pushes the lock update,
 then uses deploy-rs to build and activate that exact commit on `nca`. If the lock
 is unchanged, a manual run still deploys the checked-out default-branch commit;
 only scheduled runs skip deployment. If deployment fails after the push, fix the cause and use

@@ -4,7 +4,7 @@
   inputs = {
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
-      inputs.nixpkgs.follows = "nixpkgs-unstable-small";
+      inputs.nixpkgs.follows = "nixpkgs-small";
     };
 
     apple-silicon-support = {
@@ -12,30 +12,30 @@
       inputs.nixpkgs.follows = "nixpkgs-mac";
     };
 
-    nixpkgs-unstable-small.url = "https://channels.nixos.org/nixos-unstable-small/nixexprs.tar.zst";
+    nixpkgs-small.url = "https://channels.nixos.org/nixos-unstable-small/nixexprs.tar.zst";
     nixpkgs-mac.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
     nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
 
     nixpak = {
       url = "github:nixpak/nixpak";
-      inputs.nixpkgs.follows = "nixpkgs-unstable-small";
+      inputs.nixpkgs.follows = "nixpkgs-small";
     };
 
     deploy-rs = {
       url = "github:serokell/deploy-rs/v1.0.0";
-      inputs.nixpkgs.follows = "nixpkgs-unstable-small";
+      inputs.nixpkgs.follows = "nixpkgs-small";
     };
 
     disko = {
       url = "github:nix-community/disko";
-      inputs.nixpkgs.follows = "nixpkgs-unstable-small";
+      inputs.nixpkgs.follows = "nixpkgs-small";
     };
 
     preservation.url = "github:nix-community/preservation";
 
     sops-nix = {
       url = "github:Mic92/sops-nix";
-      inputs.nixpkgs.follows = "nixpkgs-unstable-small";
+      inputs.nixpkgs.follows = "nixpkgs-small";
     };
   };
 
@@ -43,14 +43,14 @@
     {
       self,
       nixpkgs-mac,
-      nixpkgs-unstable-small,
+      nixpkgs-small,
       nixpkgs-unstable,
       nixpak,
       treefmt-nix,
       ...
     }@inputs:
     let
-      inherit (nixpkgs-unstable-small.lib) fileset;
+      inherit (nixpkgs-small.lib) fileset;
       mkHost =
         source: host:
         source.lib.nixosSystem {
@@ -79,19 +79,19 @@
             message: Use explicit attribute references instead of a with expression.
           '';
         in
-        "${pkgs.ast-grep}/bin/ast-grep scan --inline-rules ${nixpkgs-unstable-small.lib.escapeShellArg rule}";
+        "${pkgs.ast-grep}/bin/ast-grep scan --inline-rules ${nixpkgs-small.lib.escapeShellArg rule}";
 
       systems = [
         "aarch64-linux"
         "x86_64-linux"
       ];
-      eachSystem = f: nixpkgs-unstable-small.lib.genAttrs systems (system: f nixpkgs-unstable-small.legacyPackages.${system});
+      eachSystem = f: nixpkgs-small.lib.genAttrs systems (system: f nixpkgs-small.legacyPackages.${system});
     in
     {
       nixosConfigurations = {
         mac = mkHost nixpkgs-mac ./nixos/mac;
-        nca = mkHost nixpkgs-unstable-small ./nixos/nca;
-        image-minimal = mkHost nixpkgs-unstable ./nixos/image-minimal;
+        nca = mkHost nixpkgs-small ./nixos/nca;
+        image-minimal = mkHost nixpkgs-small ./nixos/image-minimal;
       };
 
       deploy.nodes.nca = {
@@ -114,6 +114,11 @@
             inherit (pkgs) lib;
             inherit pkgs;
           };
+        };
+      } // pkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "aarch64-linux") {
+        linux-asahi = import ./fn/asahi-kernel {
+          nixpkgs = nixpkgs-unstable;
+          overlay = inputs.apple-silicon-support.overlays.default;
         };
       });
 
