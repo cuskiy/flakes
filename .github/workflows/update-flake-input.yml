@@ -6,6 +6,7 @@ on:
       input:
         type: string
         required: true
+        description: Space-separated top-level flake inputs to update
     outputs:
       revision:
         description: Commit to use, or empty for a scheduled run without changes
@@ -32,7 +33,8 @@ jobs:
           INPUT: ${{ inputs.input }}
         run: |
           set -euo pipefail
-          nix flake update "$INPUT"
+          read -r -a inputs <<< "$INPUT"
+          nix flake update "${inputs[@]}"
           if ! git diff --quiet -- flake.lock; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

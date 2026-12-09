@@ -19,7 +19,7 @@ jobs:
       contents: write
     uses: ./.github/workflows/update-flake-input.yml
     with:
-      input: nixpkgs-unstable
+      input: nixpkgs-unstable apple-silicon-support-kernel
 
   cache:
     needs: update

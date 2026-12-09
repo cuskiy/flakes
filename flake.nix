@@ -12,6 +12,11 @@
       inputs.nixpkgs.follows = "nixpkgs-mac";
     };
 
+    apple-silicon-support-kernel = {
+      url = "github:nix-community/nixos-apple-silicon";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
     nixpkgs-small.url = "https://channels.nixos.org/nixos-unstable-small/nixexprs.tar.zst";
     nixpkgs-mac.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
     nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
@@ -118,7 +123,7 @@
       } // pkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "aarch64-linux") {
         linux-asahi = import ./fn/asahi-kernel {
           nixpkgs = nixpkgs-unstable;
-          overlay = inputs.apple-silicon-support.overlays.default;
+          overlay = inputs.apple-silicon-support-kernel.overlays.default;
         };
       });
 

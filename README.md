@@ -7,7 +7,7 @@ Each host has an entry point in `nixos/<host>/default.nix` and is listed in
 `modules/` is reserved for future shared modules and is not imported.
 
 `mac` (including its kernel) uses `nixpkgs-mac`. The standalone Asahi kernel cache uses
-`nixpkgs-unstable` with the pinned Apple Silicon overlay. `nca`, `image-minimal`, and the project
+`nixpkgs-unstable` with a separately locked `apple-silicon-support-kernel` overlay. `nca`, `image-minimal`, and the project
 tools use `nixpkgs-small` (the `nixos-unstable-small` channel).
 
 With Nix flakes enabled, enter the development environment with `nix develop`.
@@ -23,7 +23,8 @@ Local ARM64 checks (no activation): `nix build .#rktpb .#checks.aarch64-linux.pa
 
 ### Asahi kernel cache
 
-**Update Asahi kernel cache** updates only `nixpkgs-unstable` daily at 08:00 UTC, or manually.
+**Update Asahi kernel cache** updates `nixpkgs-unstable` and `apple-silicon-support-kernel`
+daily at 08:00 UTC, or manually. It leaves `nixpkgs-mac` and `apple-silicon-support` untouched.
 When the lock changes, the workflow pushes it to `main` first, then builds `.#linux-asahi` on an
 ARM runner and uploads its closure to `cuskiy.cachix.org`. Set the GitHub Actions secret
 `CACHIX_AUTH_TOKEN` to a write token for that cache. A manual run also fills the cache when the
