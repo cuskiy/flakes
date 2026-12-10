@@ -13,8 +13,8 @@
           cursor-theme = "Bibata-Modern-Ice";
           cursor-size = lib.gvariant.mkInt32 20;
           font-name = "Google Sans Flex Rounded 11";
-          document-font-name = "Google Sans Flex Rounded 11";
-          monospace-font-name = "Google Sans Code 11";
+          document-font-name = "Sans 11";
+          monospace-font-name = "Monospace 11";
         };
       }
     ];

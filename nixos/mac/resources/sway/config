@@ -186,7 +186,7 @@ bindsym $mod+Ctrl+t exec keepassxc-fuzzel totp
 bindsym $mod+Ctrl+u exec keepassxc-fuzzel username
 
 bar {
-    font pango:monospace 9
+    font pango:Google Sans Flex Rounded 9
     icon_theme Papirus-Dark
     height 28
     position top

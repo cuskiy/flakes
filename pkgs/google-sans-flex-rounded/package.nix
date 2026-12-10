@@ -2,33 +2,35 @@
   lib,
   stdenvNoCC,
   fetchurl,
+  installFonts,
   python3,
+  unzip,
 }:
-let
-  source = "https://raw.githubusercontent.com/google/fonts/5026800714d07231937d92eb4cceabf06e05d74e/ofl/googlesansflex";
-  license = fetchurl {
-    url = "${source}/OFL.txt";
-    hash = "sha256-/BPWn2PjbShLbjg9TRRj2K1ATwqgZeV8+WElLVEGMTc=";
-  };
-in
-stdenvNoCC.mkDerivation {
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "google-sans-flex-rounded";
   version = "5.000";
 
   src = fetchurl {
-    url = "${source}/GoogleSansFlex%5BROND,opsz,slnt,wdth,wght%5D.ttf";
-    hash = "sha256-qax3B5iFfV6KxZPO1Csi5Ap8CM7Jgxn5Kw7Mwng6d7o=";
+    url = "https://github.com/googlefonts/googlesans-flex/releases/download/v${finalAttrs.version}/GoogleSansFlex-v${finalAttrs.version}.zip";
+    hash = "sha256-wgsAh43YAdG/wG13FzJEeUDHJVv5TPU4zgECx/sG+oU=";
   };
-  dontUnpack = true;
-  dontBuild = true;
-  nativeBuildInputs = [ (python3.withPackages (ps: [ ps.fonttools ])) ];
+  ofl = fetchurl {
+    url = "https://raw.githubusercontent.com/googlefonts/googlesans-flex/v${finalAttrs.version}/OFL.txt";
+    hash = "sha256-gxtuBBcFhzw+bvsYxMliArxByL5CpFbT0mxHq/FIFtA=";
+  };
 
-  installPhase = ''
-    runHook preInstall
-    dest="$out/share/fonts/truetype"
-    mkdir -p "$dest"
-    # Pin only roundness so apps can still choose weight, width, and slant.
-    python3 - "$src" "$dest/GoogleSansFlexRounded.ttf" <<'PY'
+  nativeBuildInputs = [
+    unzip
+    installFonts
+    (python3.withPackages (ps: [ ps.fonttools ]))
+  ];
+  sourceRoot = ".";
+
+  buildPhase = ''
+    runHook preBuild
+    # The release contains one variable TTF. Install the rounded instance, not both.
+    mv GoogleSansFlex*.ttf "$TMPDIR/flex-source"
+    python3 - "$TMPDIR/flex-source" GoogleSansFlexRounded.ttf <<'PY'
     import sys
     from fontTools.ttLib import TTFont
     from fontTools.varLib.instancer import instantiateVariableFont
@@ -44,8 +46,11 @@ stdenvNoCC.mkDerivation {
             )
     font.save(sys.argv[2])
     PY
-    install -Dm644 ${license} "$out/share/licenses/google-sans-flex-rounded/OFL.txt"
-    runHook postInstall
+    runHook postBuild
+  '';
+
+  postInstall = ''
+    install -Dm644 "$ofl" "$out/share/licenses/google-sans-flex-rounded/OFL.txt"
   '';
 
   meta = {
@@ -54,4 +59,4 @@ stdenvNoCC.mkDerivation {
     license = lib.licenses.ofl;
     platforms = lib.platforms.all;
   };
-}
+})

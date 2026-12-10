@@ -15,6 +15,9 @@ Run `just build` to build mac without activating it, or `just build <host>`
 to build another registered host. For `nca`, add the deployment **public** key to
 `users.users.root.openssh.authorizedKeys.keys` in `nixos/nca/services/openssh.nix` before installing. `just switch` still activates mac locally.
 
+`mac` uses HarmonyOS Sans SC and TC (Copyright 2021 Huawei Device Co., Ltd.) for Simplified Chinese and Taiwan Traditional Chinese. For text tagged as Hong Kong/Macao Chinese, Japanese, or Korean, Fontconfig prefers the corresponding Noto CJK face. Untagged Han text defaults to SC.
+Nix fetches the original fonts from Huawei and installs them unchanged with the HarmonyOS Sans Fonts License Agreement. Do not redistribute the font package or ZIP on its own, including through a public binary cache.
+
 ### Paste on `nca`
 
 - `pb.ity.moe/web` accepts text or one attachment (50 MB per upload); POST a file to `/` for a shareable link. The [rktpb package](fn/rktpb/) includes local run and Rust test commands. The host clears all published IDs at 00:00 UTC. Uploads live on a separate ext4 filesystem backed by a 10,000,000,000-byte image under `/persist/var/lib/rktpb-disk`; filesystem metadata counts toward that ceiling.

@@ -12,7 +12,7 @@ let
   };
 in
 {
-  nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "unrar";
+  nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "unrar" "harmonyos-sans-chinese" ];
 
   users.users.cuskiy.packages = [
     pkgs.inkscape
