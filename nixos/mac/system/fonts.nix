@@ -1,6 +1,19 @@
-{ pkgs, ... }: {
+{ pkgs, ... }:
+let
+  uiFont = "Google Sans Flex Rounded";
+  uiFallbacks = [
+    "Google Sans"
+    "Adwaita Sans"
+    "Noto Sans"
+    "Noto Sans CJK SC"
+  ];
+in
+{
   fonts = {
     packages = [
+      pkgs.google-sans-flex-rounded
+      pkgs.google-sans
+      pkgs.googlesans-code
       pkgs.adwaita-fonts
       pkgs.noto-fonts
       pkgs.noto-fonts-cjk-sans
@@ -11,18 +24,19 @@
     ];
     fontconfig = {
       enable = true;
+      aliases.${uiFont} = {
+        binding = "same";
+        accept = uiFallbacks;
+      };
       defaultFonts = {
-        sansSerif = [
-          "Adwaita Sans"
-          "Noto Sans"
-          "Noto Sans CJK SC"
-        ];
+        sansSerif = [ uiFont ] ++ uiFallbacks;
         serif = [
           "Noto Serif"
           "Noto Serif CJK SC"
         ];
         monospace = [
-          "JetbrainsMono Nerd Font"
+          "Google Sans Code"
+          "JetBrainsMono Nerd Font"
           "JetBrains Mono"
           "Noto Sans Mono CJK SC"
         ];

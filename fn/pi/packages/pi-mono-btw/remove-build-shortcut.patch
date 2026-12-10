@@ -1,0 +1,48 @@
+--- a/extensions/btw/index.ts
++++ b/extensions/btw/index.ts
+@@ -358,12 +358,6 @@
+ 	runtime.requestRender?.();
+ }
+ 
+-function normalizeShortcutQuestion(text: string): string {
+-	const trimmed = text.trim();
+-	if (!trimmed) return "";
+-	return trimmed.replace(/^\/btw\b/i, "").trim();
+-}
+-
+ function extractBtwQuestion(text: string): string | null {
+ 	const match = text.match(/^\/btw\b([\s\S]*)$/i);
+ 	if (!match) return null;
+@@ -549,19 +543,4 @@
+ 		void startBtw(question, pi, ctx);
+ 		return { action: "handled" as const };
+ 	});
+-
+-	pi.registerShortcut("ctrl+shift+b", {
+-		description: "Ask the current editor text as a side question",
+-		handler: async (ctx) => {
+-			if (!ctx.hasUI) return;
+-			const editorText = ctx.ui.getEditorText();
+-			const question = normalizeShortcutQuestion(editorText);
+-			if (!question) {
+-				ctx.ui.notify("Type a question in the editor, then press Ctrl+Shift+B, or submit /btw <question>.", "warning");
+-				return;
+-			}
+-			ctx.ui.setEditorText("");
+-			void startBtw(question, pi, ctx);
+-		},
+-	});
+ }
+--- a/extensions/btw/README.md
++++ b/extensions/btw/README.md
+@@ -16,10 +16,6 @@
+ 
+ In pi, normal extension commands are checked before input expansion and are not the same as prompt templates or skills. To make `/btw` work while pi is already busy, this extension handles raw input that starts with `/btw` and launches its own background completion.
+ 
+-## Extra shortcut
+-
+-- `Ctrl+Shift+B` asks the current editor text as a side question
+-
+ ## Files
+ 
+ - `index.ts` — extension entry point

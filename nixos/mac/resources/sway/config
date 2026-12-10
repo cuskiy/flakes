@@ -17,7 +17,7 @@ input type:keyboard {
   xkb_options caps:ctrl_modifier
 } 
 
-font pango:Adwaita Sans 10
+font pango:Google Sans Flex Rounded 10
 
 seat seat0 xcursor_theme Bibata-Modern-Ice 20
 

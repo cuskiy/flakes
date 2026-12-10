@@ -8,6 +8,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     tag = "pi-mono-btw@${finalAttrs.version}";
     hash = "sha256-FJoqYfxe52sH9uKKMFJjS+u0CIAyJZaiDOzqANuRxE0=";
   };
+  patches = [ ./remove-build-shortcut.patch ];
   dontBuild = true;
   installPhase = ''
     runHook preInstall

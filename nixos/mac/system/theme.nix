@@ -12,9 +12,9 @@
           icon-theme = "Papirus-Dark";
           cursor-theme = "Bibata-Modern-Ice";
           cursor-size = lib.gvariant.mkInt32 20;
-          font-name = "Adwaita Sans 11";
-          document-font-name = "Adwaita Sans 11";
-          monospace-font-name = "JetBrains Mono 11";
+          font-name = "Google Sans Flex Rounded 11";
+          document-font-name = "Google Sans Flex Rounded 11";
+          monospace-font-name = "Google Sans Code 11";
         };
       }
     ];
