@@ -52,9 +52,9 @@ battery() {
 		cap=$(<"$p/capacity")
 		status=$(<"$p/status")
 		case $status in
-		Charging) echo "Chg ${cap}%" ;;
+		Charging) echo "${cap}% charging" ;;
 		Full) echo "Full" ;;
-		*) echo "Bat ${cap}%" ;;
+		*) echo "${cap}%" ;;
 		esac
 		return
 	fi
@@ -71,9 +71,9 @@ bluetooth() {
 		local connected
 		connected=$(LC_ALL=C bluetoothctl devices Connected 2>/dev/null |
 			awk '/^Device / {sub(/^Device [^ ]* /, ""); printf "%s%s", sep, $0; sep=", "}') || connected=
-		echo "BT ${connected:-on}"
+		echo "${connected:-on}"
 	else
-		echo "BT off"
+		echo off
 	fi
 }
 
@@ -86,17 +86,13 @@ update() {
 	bt=$(bluetooth)
 
 	printf -v dt '%(%a %b %d %H:%M)T' -1
-	local fields=()
-	fields+=("$net" "Vol $vol" "Bri $bri" "$bat")
-	[[ -n $bt ]] && fields+=("$bt")
-	fields+=("$dt")
-	local out=" " sep="" f
-	for f in "${fields[@]}"; do
-		out+="$sep$f"
-		sep="  "
-	done
-	out+=" "
-	echo "$out"
+	local gap=$'\u2003'
+	local line="$net${gap}Vol $vol${gap}Bri $bri${gap}Bat $bat"
+	if [[ -n $bt ]]; then
+		line+="${gap}BT $bt"
+	fi
+	line+="${gap}$dt"$'\u2002'
+	printf '%s\n' "$line"
 }
 
 while true; do
