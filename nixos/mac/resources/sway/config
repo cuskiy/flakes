@@ -17,7 +17,7 @@ input type:keyboard {
   xkb_options caps:ctrl_modifier
 } 
 
-font pango:Google Sans Flex Rounded 10
+font pango:Sans 10
 
 seat seat0 xcursor_theme Bibata-Modern-Ice 20
 
@@ -186,7 +186,7 @@ bindsym $mod+Ctrl+t exec keepassxc-fuzzel totp
 bindsym $mod+Ctrl+u exec keepassxc-fuzzel username
 
 bar {
-    font pango:Google Sans Flex Rounded Medium 9
+    font pango:monospace Medium 9
     icon_theme Papirus-Dark
     height 28
     position top

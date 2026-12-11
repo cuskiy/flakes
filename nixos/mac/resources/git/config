@@ -2,7 +2,7 @@
 	defaultBranch = main
 [user]
 	name = Cuskiy
-	email = ity@noreply.codeberg.org
+	email = cuskiy@proton.me
 	signingkey = 860D7F687C489251
 [commit]
 	gpgSign = true

@@ -15,8 +15,7 @@ Run `just build` to build mac without activating it, or `just build <host>`
 to build another registered host. For `nca`, add the deployment **public** key to
 `users.users.root.openssh.authorizedKeys.keys` in `nixos/nca/services/openssh.nix` before installing. `just switch` still activates mac locally.
 
-`mac` uses HarmonyOS Sans SC and TC (Copyright 2021 Huawei Device Co., Ltd.) for Simplified Chinese and Taiwan Traditional Chinese. For text tagged as Hong Kong/Macao Chinese, Japanese, or Korean, Fontconfig prefers the corresponding Noto CJK face. Untagged Han text defaults to SC.
-Nix fetches the original fonts from Huawei and installs them unchanged with the HarmonyOS Sans Fonts License Agreement. Do not redistribute the font package or ZIP on its own, including through a public binary cache.
+Mac applications request generic families: Google Sans Flex for sans-serif, Source Serif 4 for serif, JetBrains Mono for monospace, and OpenMoji Color for emoji. `defaultFonts` lists Latin, Simplified Chinese, then Traditional Chinese for each text family. Sans and serif continue with Japanese, Korean, Arabic, Thai, and Burmese fonts, with Unifont as the last fallback. For generic font requests tagged as Traditional Chinese, Japanese, or Korean, `localConf` gives the corresponding regional face priority after the Latin face. The Japanese and Korean rules apply only to sans and serif.
 
 ### Paste on `nca`
 

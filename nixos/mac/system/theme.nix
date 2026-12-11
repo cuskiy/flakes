@@ -12,7 +12,7 @@
           icon-theme = "Papirus-Dark";
           cursor-theme = "Bibata-Modern-Ice";
           cursor-size = lib.gvariant.mkInt32 20;
-          font-name = "Google Sans Flex Rounded 11";
+          font-name = "Sans 11";
           document-font-name = "Sans 11";
           monospace-font-name = "Monospace 11";
         };

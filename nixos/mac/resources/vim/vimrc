@@ -11,6 +11,7 @@ set number
 set cursorline
 set cursorcolumn
 
+set autoindent
 set tabstop=2
 set shiftwidth=2
 set expandtab
@@ -34,6 +35,9 @@ packadd! matchit
 packadd osc52
 set clipmethod+=osc52
 
+" Only complete when asked; the default popup triggers on '.', '>' and ':'.
+let g:asyncomplete_auto_popup = 0
+
 " Root nil at the nearest flake or Git checkout, not Vim's starting directory.
 function! s:nil_root(_) abort
   let dir = expand('%:p:h')
@@ -50,10 +54,59 @@ augroup nix_lsp
           \ })
   endif
 augroup END
+
+function! s:project_root(markers, _) abort
+  let dir = expand('%:p:h')
+  let root = lsp#utils#find_nearest_parent_file_directory(dir, a:markers + ['.git/', '.git'])
+  return lsp#utils#path_to_uri(empty(root) ? dir : root)
+endfunction
+
+function! s:server(cmd, filetypes, markers, ...) abort
+  let info = {
+        \ 'name': a:cmd[0], 'cmd': a:cmd, 'allowlist': a:filetypes,
+        \ 'root_uri': function('s:project_root', [a:markers]),
+        \ }
+  call lsp#register_server(extend(info, get(a:000, 0, {})))
+endfunction
+
+function! s:register_servers() abort
+  call s:server(['bash-language-server', 'start'], ['sh', 'bash'], [],
+        \ {'languageId': {_-> 'shellscript'}})
+  call s:server(['pyright-langserver', '--stdio'], ['python'], ['pyproject.toml', 'pyrightconfig.json', 'setup.py'])
+  call s:server(['rust-analyzer'], ['rust'], ['Cargo.toml', 'rust-project.json'])
+  call s:server(['gopls'], ['go', 'gomod', 'gowork'], ['go.work', 'go.mod'])
+  call s:server(['clangd'], ['c', 'cpp'], ['compile_commands.json', 'compile_flags.txt', '.clangd'])
+  call s:server(['typescript-language-server', '--stdio'],
+        \ ['javascript', 'javascriptreact', 'typescript', 'typescriptreact'], ['tsconfig.json', 'jsconfig.json', 'package.json'])
+  call s:server(['vscode-html-language-server', '--stdio'], ['html'], ['package.json'])
+  call s:server(['vscode-css-language-server', '--stdio'], ['css', 'scss', 'less'], ['package.json'])
+  call s:server(['vscode-json-language-server', '--stdio'], ['json', 'jsonc'], ['package.json'])
+  call s:server(['yaml-language-server', '--stdio'], ['yaml'], [])
+  call s:server(['taplo', 'lsp', 'stdio'], ['toml'], ['taplo.toml', '.taplo.toml', 'Cargo.toml'])
+  call s:server(['marksman', 'server'], ['markdown'], ['.marksman.toml'])
+  call s:server(['lua-language-server'], ['lua'], ['.luarc.json', '.luarc.jsonc'])
+  call s:server(['vim-language-server', '--stdio'], ['vim'], [],
+        \ {'initialization_options': {'isNeovim': v:false, 'vimruntime': $VIMRUNTIME, 'runtimepath': &runtimepath}})
+endfunction
+
+augroup language_servers
+  autocmd!
+  autocmd User lsp_setup call s:register_servers()
+augroup END
+" }}}
+
+" GUI ----- {{{
+if has('gui_gtk4')
+  " Set the grid metrics before GTK lays out a tiled window.
+  let &guifont = 'JetBrains Mono 9'
+  set guioptions-=T
+  let &guiligatures = '!"#$%&()*+-./:<=>?@[]^_{|~'
+endif
 " }}}
 
 " MAPPINGS ----- {{{
 nnoremap <leader>\ :nohlsearch<CR>
+imap <C-x><C-o> <Plug>(asyncomplete_force_refresh)
 " }}}
 
 " VIMSCRIPT ----- {{{

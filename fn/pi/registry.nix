@@ -9,7 +9,6 @@ let
 in
 {
   packages = map extensionPackage [
-    packages.pi-ast-sgrep
     packages.pi-context-view
     packages.pi-copy-message
     packages.pi-mono-btw

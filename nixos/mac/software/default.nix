@@ -1,6 +1,36 @@
 { lib, pkgs, ... }:
 let
-  configuredVim = pkgs.vim.customize {
+  vimServers = with pkgs; [
+    nil
+    bash-language-server
+    pyright
+    rust-analyzer
+    gopls
+    clang-tools
+    typescript-language-server
+    vscode-langservers-extracted
+    yaml-language-server
+    taplo
+    marksman
+    lua-language-server
+    vim-language-server
+  ];
+  # This nixpkgs revision only wires up GTK 2 and 3 in vim-full.
+  gtkVim = (pkgs.vim-full.override {
+    guiSupport = "gtk4";
+    multibyteSupport = true;
+    nlsSupport = true;
+  }).overrideAttrs (old: {
+    configureFlags = old.configureFlags ++ [ "--enable-gui=gtk4" ];
+    nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.wrapGAppsHook4 ];
+    buildInputs = old.buildInputs ++ [ pkgs.gtk4 ];
+    # Wrap the shared editor binary, not auxiliary tools such as xxd.
+    dontWrapGApps = true;
+    preFixup = (old.preFixup or "") + ''
+      wrapGApp "$out/bin/vim" --suffix PATH : "${lib.makeBinPath vimServers}"
+    '';
+  });
+  configuredVim = gtkVim.customize {
     vimrcConfig = {
       packages.vim.start = [
         pkgs.vimPlugins.vim-lsp
@@ -12,7 +42,7 @@ let
   };
 in
 {
-  nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "unrar" "harmonyos-sans-chinese" ];
+  nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "unrar";
 
   users.users.cuskiy.packages = [
     pkgs.inkscape

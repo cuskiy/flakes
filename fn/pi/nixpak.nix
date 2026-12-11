@@ -8,7 +8,6 @@ let
   pi = import ./. { inherit pkgs; };
   tools = [
     pi.chrome-cdp
-    pi.pi-ast-sgrep
     pkgs.bashInteractive
     pkgs.cargo
     pkgs.coreutils

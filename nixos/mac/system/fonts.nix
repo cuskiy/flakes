@@ -1,79 +1,105 @@
-{ lib, pkgs, ... }:
-let
-  faces = region: {
-    sans-serif =
-      lib.optional (builtins.elem region [ "SC" "TC" ]) "HarmonyOS Sans ${region}"
-      ++ [ "Noto Sans CJK ${region}" ];
-    serif = [ "Noto Serif CJK ${region}" ];
-    monospace = [ "Noto Sans Mono CJK ${region}" ];
-  };
-
-  # At priority 54, the user's font and NixOS's Latin defaults precede the generic family.
-  # Put regional fallbacks just before that family, and the untagged SC fallback just after it.
-  rules = lang: region:
-    lib.concatStrings (lib.mapAttrsToList (generic: fonts: ''
-      <match target="pattern">
-        <test name="family" compare="eq"><string>${generic}</string></test>
-        ${lib.optionalString (lang != null) ''
-          <test name="lang" compare="${if builtins.elem lang [ "ja" "ko" ] then "contains" else "eq"}"><string>${lang}</string></test>
-        ''}
-        <edit name="family" mode="${if lang == null then "append" else "prepend"}" binding="same">
-          ${lib.concatMapStrings (font: "<string>${font}</string>") fonts}
-        </edit>
-      </match>
-    '') (faces region));
-
-  regionFor = {
-    ja = "JP";
-    ko = "KR";
-    zh-hant = "TC";
-    zh-tw = "TC";
-    zh-hant-tw = "TC";
-    zh-hk = "HK";
-    zh-hant-hk = "HK";
-    zh-mo = "HK";
-    zh-hant-mo = "HK";
-  };
-in
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   fonts = {
+    enableDefaultPackages = false;
     packages = [
-      pkgs.google-sans-flex-rounded
-      pkgs.google-sans
+      pkgs.google-sans-flex
       pkgs.googlesans-code
-      pkgs.harmonyos-sans-chinese
-      pkgs.adwaita-fonts
-      pkgs.noto-fonts
-      pkgs.noto-fonts-cjk-sans
-      pkgs.noto-fonts-cjk-serif
-      pkgs.lxgw-wenkai
-      pkgs.noto-fonts-color-emoji
+      pkgs.source-serif
+      pkgs.jetbrains-mono
+      pkgs.lxgw-neoxihei
+      pkgs.lxgw-xihei-mn
+      pkgs.lxgw-neozhisong
+      pkgs.lxgw-zhisong-mn
+      pkgs.lxgw-neoxihei-code
+      pkgs.lxgw-xihei-code
+      pkgs.ipaexfont
+      pkgs.nanum
+      pkgs.amiri
+      pkgs.tlwg
+      pkgs.sil-padauk
+      pkgs.unifont
+      pkgs.openmoji-colr0
     ];
     fontconfig = {
       enable = true;
-      confPackages = [
-        (pkgs.writeTextDir "etc/fonts/conf.d/54-cjk-regions.conf" ''
+      defaultFonts = {
+        sansSerif = [
+          "Google Sans Flex"
+          "LXGW Neo XiHei"
+          "LXGW XiHei MN"
+          "IPAexGothic"
+          "NanumGothic"
+          "Amiri"
+          "Garuda"
+          "Padauk"
+          "Unifont"
+        ];
+        serif = [
+          "Source Serif 4"
+          "LXGW Neo ZhiSong"
+          "LXGW ZhiSong MN"
+          "IPAexMincho"
+          "NanumMyeongjo"
+          "Amiri"
+          "Norasi"
+          "Padauk"
+          "Unifont"
+        ];
+        monospace = [
+          "JetBrains Mono"
+          "NeoXiHei Code"
+          "XiHei Code"
+        ];
+        emoji = [ "OpenMoji Color" ];
+      };
+      localConf =
+        let
+          defaults = config.fonts.fontconfig.defaultFonts;
+          # Insert before the matched generic, not before an application's explicit font.
+          prefer = lang: generic: fonts: regional: ''
+            <match target="pattern">
+              <test name="family"><string>${generic}</string></test>
+              <test name="lang" compare="contains"><string>${lang}</string></test>
+              ${lib.optionalString (lib.hasPrefix "zh-" lang) ''
+                <test name="lang" qual="all" compare="not_eq"><string>zh</string></test>
+              ''}
+              <edit name="family" mode="prepend" binding="same">
+                <string>${builtins.head fonts}</string>
+                ${lib.concatMapStrings (face: "<string>${face}</string>") regional}
+              </edit>
+            </match>
+          '';
+          sans = lang: prefer lang "sans-serif" defaults.sansSerif;
+          serif = lang: prefer lang "serif" defaults.serif;
+          mono = lang: prefer lang "monospace" defaults.monospace;
+          traditional =
+            lang: sans lang [ "LXGW XiHei MN" ] + serif lang [ "LXGW ZhiSong MN" ] + mono lang [ "XiHei Code" ];
+        in
+        ''
           <?xml version="1.0"?>
           <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
           <fontconfig>
-            ${rules null "SC"}
-            ${lib.concatStrings (lib.mapAttrsToList rules regionFor)}
+            ${lib.concatMapStrings traditional [
+              "zh-tw"
+              "zh-hk"
+              "zh-mo"
+              "zh-hant"
+            ]}
+            ${sans "ja" [ "IPAexGothic" ]}
+            ${serif "ja" [ "IPAexMincho" ]}
+            ${sans "ko" [ "NanumGothic" ]}
+            ${serif "ko" [
+              "NanumMyeongjo"
+              "NanumGothic"
+            ]}
           </fontconfig>
-        '')
-      ];
-      defaultFonts = {
-        sansSerif = [
-          "Google Sans"
-          "Adwaita Sans"
-          "Noto Sans"
-        ];
-        serif = [ "Noto Serif" ];
-        monospace = [
-          "Google Sans Code"
-          "Noto Sans Mono"
-        ];
-        emoji = [ "Noto Color Emoji" ];
-      };
+        '';
     };
   };
 }

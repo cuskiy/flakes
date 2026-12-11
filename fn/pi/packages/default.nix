@@ -5,7 +5,6 @@ in
 {
   chrome-cdp = callPackage ./chrome-cdp/package.nix { };
   pi-ask = callPackage ./pi-ask/package.nix { };
-  pi-ast-sgrep = callPackage ./pi-ast-sgrep/package.nix { };
   pi-context-view = callPackage ./pi-context-view/package.nix { };
   pi-copy-message = callPackage ./pi-copy-message/package.nix { };
   pi-diff = callPackage ./pi-diff/package.nix { };

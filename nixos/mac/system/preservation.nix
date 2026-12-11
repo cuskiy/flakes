@@ -35,6 +35,8 @@ in
           "Projects"
           "Others"
           "Learn"
+          "go"
+          ".cache"
           ".config/mozilla"
           ".local/state/nix"
         ];
