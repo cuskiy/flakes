@@ -44,11 +44,14 @@ in
 {
   nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "unrar";
 
+  xdg.mime.defaultApplications."audio/flac" = "io.bassi.Amberol.desktop";
+
   users.users.cuskiy.packages = [
     pkgs.inkscape
     pkgs.unrar
     pkgs.adw-gtk3
     pkgs.adwaita-icon-theme
+    pkgs.amberol
     pkgs.bibata-cursors
     pkgs.brightnessctl
     pkgs.cliphist

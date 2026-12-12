@@ -1,4 +1,5 @@
 {
+  lib,
   stdenvNoCC,
   pnpm_11,
   fetchPnpmDeps,
@@ -10,12 +11,14 @@
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "pi-processes";
   version = "0.13.9";
+
   src = fetchFromGitHub {
     owner = "aliou";
     repo = "pi-processes";
-    rev = "v${finalAttrs.version}";
+    tag = "v${finalAttrs.version}";
     hash = "sha256-yPbafN/0F+XO0o8zLuiCxQSaX39RJJCh7dBivAloVPM=";
   };
+
   __structuredAttrs = true;
   nativeBuildInputs = [
     pnpm_11
@@ -38,21 +41,28 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     fetcherVersion = 5;
     hash = "sha256-mzI8N5i+QWsXKJeAP8Ke8xIvSRvMkqGj5zheHRsO4Uo=";
   };
+
+  # Upstream has no build script. Bundle its declared entries without Pi's peers.
   buildPhase = ''
     runHook preBuild
-    jq '.pi.extensions |= map("./dist/" + (ltrimstr("./") | sub("\\.ts$"; ".mjs")))' package.json > manifest.json
-    jq -r '.pi.extensions[]' package.json > entries
-    mapfile -t entries < entries
-    esbuild "''${entries[@]}" --bundle --platform=node --format=esm '--external:@earendil-works/*' --external:typebox \
+    mapfile -t entries < <(jq -r '.pi.extensions[]' package.json)
+    esbuild "''${entries[@]}" --bundle --platform=node --format=esm \
+      '--external:@earendil-works/*' --external:typebox \
       --outbase=. --outdir=dist --out-extension:.js=.mjs
     runHook postBuild
   '';
+
   installPhase = ''
     runHook preInstall
-    dest=$out/lib/pi-processes
-    mkdir -p "$dest"
-    cp manifest.json "$dest/package.json"
-    cp -r dist skills schema.json "$dest/"
+    mkdir -p "$out"
+    jq '.pi.extensions |= map(sub("\\.ts$"; ".mjs"))' package.json > "$out/package.json"
+    cp -r dist/extensions skills schema.json "$out/"
     runHook postInstall
   '';
+
+  meta = {
+    description = "Manage background processes in Pi";
+    homepage = "https://github.com/aliou/pi-processes";
+    license = lib.licenses.mit;
+  };
 })

@@ -1,18 +1,18 @@
-{ stdenvNoCC, fetchFromGitHub }:
-stdenvNoCC.mkDerivation (finalAttrs: {
-  pname = "pi-copy-message";
+{ lib, fetchFromGitHub }:
+let
   version = "4.0.16";
-  src = fetchFromGitHub {
-    owner = "fitchmultz";
-    repo = "pi-copy-message";
-    rev = "v${finalAttrs.version}";
-    hash = "sha256-ZMmROFXDMqjvQXDk+IwlHmCHbvMhuvb/X83ZPLL47F4=";
+in
+fetchFromGitHub {
+  pname = "pi-copy-message";
+  inherit version;
+  owner = "fitchmultz";
+  repo = "pi-copy-message";
+  tag = "v${version}";
+  hash = "sha256-ZMmROFXDMqjvQXDk+IwlHmCHbvMhuvb/X83ZPLL47F4=";
+
+  meta = {
+    description = "Search and copy messages from a Pi session";
+    homepage = "https://github.com/fitchmultz/pi-copy-message";
+    license = lib.licenses.mit;
   };
-  dontBuild = true;
-  installPhase = ''
-    runHook preInstall
-    mkdir -p $out/lib/${finalAttrs.pname}
-    cp -r package.json src extensions LICENSE $out/lib/${finalAttrs.pname}/
-    runHook postInstall
-  '';
-})
+}

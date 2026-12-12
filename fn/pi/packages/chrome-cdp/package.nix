@@ -1,29 +1,28 @@
 {
-  runCommand,
-  makeWrapper,
+  lib,
+  stdenvNoCC,
+  makeBinaryWrapper,
   nodejs_22,
   ungoogled-chromium,
 }:
+stdenvNoCC.mkDerivation {
+  name = "chrome-cdp";
+  dontUnpack = true;
+  nativeBuildInputs = [ makeBinaryWrapper ];
 
-runCommand "chrome-cdp"
-  {
-    nativeBuildInputs = [
-      makeWrapper
-      ungoogled-chromium
-    ];
-    meta = {
-      description = "Lightweight Chrome DevTools Protocol CLI";
-      mainProgram = "cdp";
-    };
-  }
-  ''
-    mkdir -p $out/bin $out/libexec
-    cp ${./cdp.mjs} $out/libexec/cdp.mjs
-    chmod +x $out/libexec/cdp.mjs
-    makeWrapper ${nodejs_22}/bin/node $out/bin/cdp \
-      --add-flags $out/libexec/cdp.mjs \
-      --prefix PATH : ${ungoogled-chromium}/bin
+  installPhase = ''
+    runHook preInstall
+    makeBinaryWrapper ${nodejs_22}/bin/node "$out/bin/cdp" \
+      --add-flag ${./cdp.mjs} \
+      --prefix PATH : ${lib.makeBinPath [ ungoogled-chromium ]}
+    install -Dm644 ${./skill/SKILL.md} "$out/share/skills/chrome-cdp/SKILL.md"
+    install -Dm644 ${./LICENSE} "$out/share/licenses/chrome-cdp/LICENSE"
+    runHook postInstall
+  '';
 
-    mkdir -p $out/share/skills
-    cp -r ${./skill} $out/share/skills/chrome-cdp
-  ''
+  meta = {
+    description = "Lightweight Chrome DevTools Protocol CLI";
+    mainProgram = "cdp";
+    license = lib.licenses.mit;
+  };
+}

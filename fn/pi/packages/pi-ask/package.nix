@@ -1,21 +1,23 @@
 {
+  lib,
   stdenvNoCC,
   pnpm_10,
   fetchPnpmDeps,
   pnpmConfigHook,
   nodejs,
-  writableTmpDirAsHomeHook,
   fetchFromGitHub,
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "pi-ask";
   version = "1.2.0";
+
   src = fetchFromGitHub {
     owner = "eko24ive";
     repo = "pi-ask";
-    rev = "v${finalAttrs.version}";
+    tag = "v${finalAttrs.version}";
     hash = "sha256-lHAJMmtlnZyHU+QYUOyAiwnksm+DBu1FPqXhhr9qPLo=";
   };
+
   nativeBuildInputs = [
     pnpm_10
     pnpmConfigHook
@@ -27,21 +29,27 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     hash = "sha256-0Y4KzM6bdyiFhX+n+bxSSPDZW1gvoNx8slfVno41u5k=";
   };
   dontBuild = true;
+
   doCheck = true;
-  nativeCheckInputs = [
-    nodejs
-    writableTmpDirAsHomeHook
-  ];
+  nativeCheckInputs = [ nodejs ];
   checkPhase = ''
     runHook preCheck
     pnpm run typecheck
     pnpm test
     runHook postCheck
   '';
+
+  # The pnpm dependencies are only needed for the checks.
   installPhase = ''
     runHook preInstall
-    mkdir -p $out/lib/pi-ask
-    cp -r src package.json skills docs LICENSE $out/lib/pi-ask/
+    mkdir -p "$out"
+    cp -r package.json src skills docs LICENSE "$out/"
     runHook postInstall
   '';
+
+  meta = {
+    description = "Interactive clarification questions for Pi";
+    homepage = "https://github.com/eko24ive/pi-ask";
+    license = lib.licenses.mit;
+  };
 })

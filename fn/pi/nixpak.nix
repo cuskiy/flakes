@@ -1,11 +1,12 @@
 {
   pkgs,
+  piPackage,
   mkNixPak,
 }:
 let
   inherit (pkgs) lib;
   caBundle = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
-  pi = import ./. { inherit pkgs; };
+  pi = import ./. { inherit pkgs piPackage; };
   tools = [
     pi.chrome-cdp
     pkgs.bashInteractive
@@ -23,7 +24,8 @@ let
     pkgs.nil
     pkgs.nix
     pkgs.nodejs
-    pkgs.pi-coding-agent
+    pkgs.openspec
+    piPackage
     pkgs.procps
     pkgs.pyright
     pkgs.python3
@@ -37,7 +39,7 @@ let
   sandbox = mkNixPak {
     config = { sloth, ... }: {
       app = {
-        package = pkgs.pi-coding-agent;
+        package = piPackage;
         binPath = "bin/pi";
       };
       dbus.enable = false;
@@ -90,6 +92,7 @@ let
         clearEnv = false;
         env = {
           CDP_RUNTIME_DIR = "/tmp/cdp";
+          OPENSPEC_TELEMETRY = "0";
           HOME = sloth.homeDir;
           LANG = "C.UTF-8";
           NIX_REMOTE = "daemon";

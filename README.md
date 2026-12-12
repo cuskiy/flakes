@@ -15,7 +15,7 @@ Run `just build` to build mac without activating it, or `just build <host>`
 to build another registered host. For `nca`, add the deployment **public** key to
 `users.users.root.openssh.authorizedKeys.keys` in `nixos/nca/services/openssh.nix` before installing. `just switch` still activates mac locally.
 
-Mac applications request generic families: Google Sans Flex for sans-serif, Source Serif 4 for serif, JetBrains Mono for monospace, and OpenMoji Color for emoji. `defaultFonts` lists Latin, Simplified Chinese, then Traditional Chinese for each text family. Sans and serif continue with Japanese, Korean, Arabic, Thai, and Burmese fonts, with Unifont as the last fallback. For generic font requests tagged as Traditional Chinese, Japanese, or Korean, `localConf` gives the corresponding regional face priority after the Latin face. The Japanese and Korean rules apply only to sans and serif.
+Mac applications request generic families: Google Sans Flex for sans-serif, Source Serif 4 for serif, JetBrains Mono for monospace, and Twitter Color Emoji for emoji. `defaultFonts` lists Latin, Simplified Chinese, then Traditional Chinese for each text family. Sans and serif continue with Japanese, Korean, Arabic, Thai, and Burmese fonts, with Unifont as the last fallback. For generic font requests tagged as Traditional Chinese, Japanese, or Korean, `localConf` gives the corresponding regional face priority after the Latin face. The Japanese and Korean rules apply only to sans and serif.
 
 ### Paste on `nca`
 

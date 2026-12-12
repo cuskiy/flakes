@@ -24,7 +24,7 @@
       pkgs.tlwg
       pkgs.sil-padauk
       pkgs.unifont
-      pkgs.openmoji-colr0
+      pkgs.twemoji-color-font
     ];
     fontconfig = {
       enable = true;
@@ -56,7 +56,7 @@
           "NeoXiHei Code"
           "XiHei Code"
         ];
-        emoji = [ "OpenMoji Color" ];
+        emoji = [ "Twitter Color Emoji" ];
       };
       localConf =
         let

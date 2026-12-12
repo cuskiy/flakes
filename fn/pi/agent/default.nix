@@ -1,4 +1,4 @@
-{ pkgs, registry }:
+{ pkgs, registry, piPackage }:
 let
   json = pkgs.formats.json { };
   bash = "${pkgs.bashInteractive}/bin/bash";
@@ -21,10 +21,11 @@ in
       shellPath = bash;
       enableInstallTelemetry = false;
       enableAnalytics = false;
-      lastChangelogVersion = pkgs.pi-coding-agent.version;
+      lastChangelogVersion = piPackage.version;
     }
   );
-  ".pi/agent/AGENTS.md" = pkgs.writeText "AGENTS.md" (import ./instructions.nix);
+  ".pi/agent/AGENTS.md" = ./AGENTS.md;
+  ".pi/agent/templates" = ../templates;
   ".pi/agent/models.json" = ./models.json;
   ".pi/agent/keybindings.json" = ./keybindings.json;
   ".pi/agent/mcp.json" = json.generate "mcp.json" (
@@ -52,10 +53,23 @@ in
     version = "0.10.6";
     execution.shellPath = bash;
   };
-  ".pi/agent/extensions/pi-context-view.json" = json.generate "pi-context-view.json" {
-    autoProbing = false;
-  };
   ".pi/lsp-client.json" = json.generate "lsp-client.json" {
+    lsp.typescript = {
+      command = [
+        "${pkgs.typescript-language-server}/bin/typescript-language-server"
+        "--stdio"
+      ];
+      extensions = [
+        ".ts"
+        ".tsx"
+        ".js"
+        ".jsx"
+        ".mjs"
+        ".cjs"
+        ".mts"
+        ".cts"
+      ];
+    };
     lsp.nil = {
       command = [ (pkgs.lib.getExe pkgs.nil) ];
       extensions = [ ".nix" ];

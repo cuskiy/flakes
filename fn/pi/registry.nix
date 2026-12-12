@@ -1,32 +1,29 @@
 { packages }:
 let
-  packageRoot = pkg: "${pkg}/${pkg.piPackagePath or "lib/${pkg.pname}"}";
-  extensionEntry = pkg: "${pkg}/${pkg.piExtensionPath}";
-  extensionPackage = pkg: {
-    source = packageRoot pkg;
+  extension = pkg: {
+    source = "${pkg}";
     skills = [ ];
   };
+  npmRoot = pkg: "${pkg}/lib/node_modules/${pkg.pname}";
 in
 {
-  packages = map extensionPackage [
-    packages.pi-context-view
+  packages = map extension [
     packages.pi-copy-message
     packages.pi-mono-btw
     packages.pi-processes
     packages.pi-nix-build
-    packages.pi-lsp-client
+    (npmRoot packages.pi-lsp-client)
     packages.pi-diff
     packages.pi-goal-x
     packages.pi-ask
-  ];
+    packages.pi-nested-agents-md
+    packages.pi-openspec-status
+    (npmRoot packages.pi-web-access)
+  ] ++ [ "${packages.openspec-pi}" ];
+  extensions = [ "${./extensions/ask.ts}" ];
   skills = [
     "${packages.chrome-cdp}/share/skills/chrome-cdp"
-    "${./core/skills/project-teach}"
+    "${./skills}"
   ];
-  extensions = [
-    "${./core/extensions/environment-context.ts}"
-    "${./core/extensions/discussion.ts}"
-    "${./core/extensions/direnv.ts}"
-    (extensionEntry packages.pi-web-access)
-  ];
+  prompts = [ "${./prompts}" ];
 }

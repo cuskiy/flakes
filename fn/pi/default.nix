@@ -1,8 +1,11 @@
-{ pkgs }:
+{ pkgs, piPackage }:
 let
-  packages = import ./packages { inherit pkgs; };
+  packages = pkgs.lib.packagesFromDirectoryRecursive {
+    inherit (pkgs) callPackage;
+    directory = ./packages;
+  };
   registry = import ./registry.nix { inherit packages; };
-  configFiles = import ./agent { inherit pkgs registry; };
+  configFiles = import ./agent { inherit pkgs registry piPackage; };
 in
 packages
 // {

@@ -1,0 +1,116 @@
+--- a/extension/cli.ts
++++ b/extension/cli.ts
+@@ -1,5 +1,6 @@
+ /** OpenSpec launcher selection and dependency-backed Windows fallback. */
+-import crossSpawn from "cross-spawn";
++// Pi uses pi.exec on Linux. Avoid a dependency on the Windows launcher.
++import { spawn as crossSpawn } from "node:child_process";
+ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+ 
+ type ExecOptions = NonNullable<Parameters<ExtensionAPI["exec"]>[2]>;
+--- a/extension/index.ts
++++ b/extension/index.ts
+@@ -14,6 +14,7 @@
+ 	checkCliAvailable,
+ 	fetchChangeDetails,
+ 	getChangeListFingerprint,
++	getOpenSpecDir,
+ 	listChanges,
+ 	resetOpenSpecDir,
+ } from "./openspec.ts";
+@@ -176,11 +177,8 @@
+ 			error,
+ 		};
+ 
+-		// Do not cache a snapshot whose detailed fetch failed. Keeping the old
+-		// fingerprint causes the next refresh to retry the status requests.
+-		if (error === null) {
+-			lastSuccessfulFingerprint = fingerprint;
+-		}
++		// The previous fingerprint no longer describes state after a failed detail fetch.
++		lastSuccessfulFingerprint = error === null ? fingerprint : null;
+ 
+ 		updateWidget(ctx);
+ 		return { changed: true, successful: error === null };
+@@ -317,7 +315,7 @@
+ 
+ 		cachedLines = newLines;
+ 		cachedWidth = width;
+-		ctx.ui.setWidget("openspec", newLines);
++		ctx.ui.setWidget("openspec", state.changes.length || state.error ? newLines : undefined);
+ 	}
+ 
+ 	// ── Debounced refresh (500ms shared) ──────────────────────────────
+@@ -356,8 +354,11 @@
+ 
+ 	// session_start: CLI check, initial fetch, render
+ 	pi.on("session_start", async (_event, ctx) => {
++		isShutdown = true;
+ 		resetOpenSpecDir(ctx.cwd);
+ 		if (!ctx.hasUI) return;
++		ctx.ui.setWidget("openspec", undefined);
++		if (!ctx.isProjectTrusted()) return;
+ 
+ 		// Reset shutdown flag and bump the generation counter.
+ 		// Old async work that captured a lower gen value will see
+@@ -380,17 +381,12 @@
+ 		lastSuccessfulFingerprint = null;
+ 		currentFallbackDelay = FALLBACK_BASE_DELAY;
+ 
+-		// Show loading state immediately so navigation is not blocked
+-		const theme = ctx.ui.theme;
+-		const width = getTerminalWidth();
+-		const loadingLines = [theme.fg("muted", "OpenSpec: Loading...")];
+-		ctx.ui.setWidget("openspec", loadingLines);
+-		cachedLines = loadingLines;
+-		cachedWidth = width;
++		cachedLines = null;
+ 
+ 		// Do CLI check and initial data fetch asynchronously so pi can
+ 		// navigate to the session immediately without waiting for results.
+ 		(async () => {
++			if (!(await getOpenSpecDir(pi, ctx.cwd)) || !isCurrentGeneration(gen)) return;
+ 			const cliResult = await checkCliAvailable(pi, ctx.cwd);
+ 			// Bail if the session was replaced while awaiting the CLI check
+ 			if (isShutdown || sessionGeneration !== gen) return;
+@@ -446,24 +442,15 @@
+ 		isShutdown = true;
+ 	});
+ 
+-	// turn_end: debounced refresh
+-	pi.on("turn_end", async (_event, ctx) => {
+-		if (!ctx.hasUI) return;
+-		if (!cliAvailable && cliChecked) return;
+-		queueDebouncedRefresh(ctx);
+-	});
+-
+ 	// agent_end: debounced refresh
+ 	pi.on("agent_end", async (_event, ctx) => {
+-		if (!ctx.hasUI) return;
+-		if (!cliAvailable && cliChecked) return;
++		if (isShutdown || !ctx.hasUI || !cliAvailable) return;
+ 		queueDebouncedRefresh(ctx);
+ 	});
+ 
+ 	// tool_result: debounced refresh if openspec-related
+ 	pi.on("tool_result", async (event, ctx) => {
+-		if (!ctx.hasUI) return;
+-		if (!cliAvailable && cliChecked) return;
++		if (isShutdown || !ctx.hasUI || !cliAvailable) return;
+ 		if (isOpenSpecRelated(event.toolName, event.input as Record<string, unknown>)) {
+ 			queueDebouncedRefresh(ctx, true);
+ 		}
+--- a/extension/interaction.ts
++++ b/extension/interaction.ts
+@@ -18,7 +18,11 @@
+ export function registerInteractionShortcut(pi: ExtensionAPI): void {
+ 	pi.registerShortcut(Key.ctrlAlt("o"), {
+ 		description: "Open OpenSpec change list overlay",
+ 		handler: async (ctx) => {
++			if (!ctx.isProjectTrusted()) {
++				ctx.ui.notify("Trust this project before using the OpenSpec overlay.", "warning");
++				return;
++			}
+ 			// Idle check
+ 			if (!ctx.isIdle()) {
+ 				ctx.ui.notify("OpenSpec overlay unavailable: agent is currently processing", "warning");

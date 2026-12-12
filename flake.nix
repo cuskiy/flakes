@@ -36,6 +36,9 @@
       inputs.nixpkgs.follows = "nixpkgs-small";
     };
 
+    pi.url = "github:earendil-works/pi";
+    pi.inputs.nixpkgs.follows = "nixpkgs-mac";
+
     preservation.url = "github:nix-community/preservation";
 
     sops-nix = {
@@ -115,6 +118,7 @@
         rktpb = pkgs.callPackage ./fn/rktpb/package.nix { };
         pi-sandboxed = import ./fn/pi/nixpak.nix {
           inherit pkgs;
+          piPackage = inputs.pi.packages.${pkgs.stdenv.hostPlatform.system}.pi;
           mkNixPak = nixpak.lib.nixpak {
             inherit (pkgs) lib;
             inherit pkgs;
