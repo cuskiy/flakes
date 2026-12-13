@@ -1,63 +1,39 @@
 {
   lib,
+  srcOnly,
   stdenvNoCC,
-  pnpm_11,
-  fetchPnpmDeps,
-  pnpmConfigHook,
-  esbuild,
-  jq,
-  fetchFromGitHub,
+  fetchurl,
 }:
-stdenvNoCC.mkDerivation (finalAttrs: {
+let
+  version = "0.14.0";
+  aliou =
+    name: ver: hash:
+    fetchurl {
+      url = "https://registry.npmjs.org/@aliou/${name}/-/${name}-${ver}.tgz";
+      inherit hash;
+    };
+
+  # Runtime dependencies from the upstream pnpm lock. Settings still uses UI 0.5.
+  settings = aliou "pi-utils-settings" "0.24.0" "sha512-XIrqu3YhCdfpz3O7grfsTPzSOkxA36tYbblLthvqeUBfBZhNknm+jTrwB7M8giJzlwo8FeNYCqmtRZpPqULdFA==";
+  settingsUi = aliou "pi-utils-ui" "0.5.0" "sha512-3yM9HicP8iY5cwW9dDNRDPIlpFaXfE7PZQ/ZAN3wWxK5W01GDFCwpg/+Y8gATHS/hwHHOBNlgbgcjvER7c0WTA==";
+  ui = aliou "pi-utils-ui" "0.6.0" "sha512-vIntLJiiz3at40VMJqA4JOcRZMEQt6TWf2UdFI5RnHXo0QTwkDSyV95+OeJUAMKqpCxu7mQQKJOTFS8v062vKQ==";
+  sh = aliou "sh" "0.4.0" "sha512-T2KscpuYq6MrcYqAO1cIJjXYrB5WTBgZdrazqQxfuDe2CxPP1x9htMEzUkPPpbw3WdkgSNitoTa+sl95rz7CpA==";
+in
+srcOnly {
+  stdenv = stdenvNoCC;
   pname = "pi-processes";
-  version = "0.13.9";
+  inherit version;
+  src = aliou "pi-processes" version "sha512-c3264zpWAiyrXwKd7hWgWSshKd32c4JM7+F086s/R7qmkbn/jxk0BMBwOBtoTZXAPehR6Dl/5BRcZlg6HCVyKg==";
 
-  src = fetchFromGitHub {
-    owner = "aliou";
-    repo = "pi-processes";
-    tag = "v${finalAttrs.version}";
-    hash = "sha256-yPbafN/0F+XO0o8zLuiCxQSaX39RJJCh7dBivAloVPM=";
-  };
-
-  __structuredAttrs = true;
-  nativeBuildInputs = [
-    pnpm_11
-    pnpmConfigHook
-    esbuild
-    jq
-  ];
-  pnpmInstallFlags = [
-    "--prod"
-    "--no-optional"
-  ];
-  pnpmDeps = fetchPnpmDeps {
-    inherit (finalAttrs)
-      pname
-      version
-      src
-      pnpmInstallFlags
-      ;
-    pnpm = pnpm_11;
-    fetcherVersion = 5;
-    hash = "sha256-mzI8N5i+QWsXKJeAP8Ke8xIvSRvMkqGj5zheHRsO4Uo=";
-  };
-
-  # Upstream has no build script. Bundle its declared entries without Pi's peers.
-  buildPhase = ''
-    runHook preBuild
-    mapfile -t entries < <(jq -r '.pi.extensions[]' package.json)
-    esbuild "''${entries[@]}" --bundle --platform=node --format=esm \
-      '--external:@earendil-works/*' --external:typebox \
-      --outbase=. --outdir=dist --out-extension:.js=.mjs
-    runHook postBuild
-  '';
-
-  installPhase = ''
-    runHook preInstall
-    mkdir -p "$out"
-    jq '.pi.extensions |= map(sub("\\.ts$"; ".mjs"))' package.json > "$out/package.json"
-    cp -r dist/extensions skills schema.json "$out/"
-    runHook postInstall
+  postPatch = ''
+    unpackDep() {
+      mkdir -p "$1"
+      tar -xzf "$2" -C "$1" --strip-components=1
+    }
+    unpackDep node_modules/@aliou/pi-utils-settings ${settings}
+    unpackDep node_modules/@aliou/pi-utils-settings/node_modules/@aliou/pi-utils-ui ${settingsUi}
+    unpackDep node_modules/@aliou/pi-utils-ui ${ui}
+    unpackDep node_modules/@aliou/sh ${sh}
   '';
 
   meta = {
@@ -65,4 +41,4 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     homepage = "https://github.com/aliou/pi-processes";
     license = lib.licenses.mit;
   };
-})
+}

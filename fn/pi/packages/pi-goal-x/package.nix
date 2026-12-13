@@ -5,7 +5,7 @@
   fetchurl,
 }:
 let
-  version = "0.35.6";
+  version = "0.36.1";
 in
 srcOnly {
   stdenv = stdenvNoCC;
@@ -14,14 +14,8 @@ srcOnly {
 
   src = fetchurl {
     url = "https://registry.npmjs.org/pi-goal-x/-/pi-goal-x-${version}.tgz";
-    hash = "sha512-Aoxc600vgzi2Xuq36TWyoBc5gWgW72zUKsdySXMDb312+TM7Tfh9eqVZ/hT3P5Ar51Ee6I9oMQx9GTj4JGjg7A==";
+    hash = "sha512-5irT/s8Pj91dWlZvydcmIc5Qe0tU4XndgaWF5cw6SDhdFDk3mALz9yNAqslQrV9IUTj7xRkoNaEHXBNZmMD98w==";
   };
-
-  # Audits can run Bash. Keep them opt-in without locking the user's settings.
-  postPatch = ''
-    substituteInPlace extensions/settings/resolve.ts \
-      --replace-fail 'disabled: top("disabled", false)' 'disabled: top("disabled", true)'
-  '';
 
   meta = {
     description = "User-confirmed goals and plans for Pi";

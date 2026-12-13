@@ -53,7 +53,6 @@
       nixpkgs-mac,
       nixpkgs-small,
       nixpkgs-unstable,
-      nixpak,
       treefmt-nix,
       ...
     }@inputs:
@@ -93,7 +92,8 @@
         "aarch64-linux"
         "x86_64-linux"
       ];
-      eachSystem = f: nixpkgs-small.lib.genAttrs systems (system: f nixpkgs-small.legacyPackages.${system});
+      eachSystem =
+        f: nixpkgs-small.lib.genAttrs systems (system: f nixpkgs-small.legacyPackages.${system});
     in
     {
       nixosConfigurations = {
@@ -114,22 +114,19 @@
 
       overlays.default = import ./overlay.nix;
 
-      packages = eachSystem (pkgs: {
-        rktpb = pkgs.callPackage ./fn/rktpb/package.nix { };
-        pi-sandboxed = import ./fn/pi/nixpak.nix {
-          inherit pkgs;
-          piPackage = inputs.pi.packages.${pkgs.stdenv.hostPlatform.system}.pi;
-          mkNixPak = nixpak.lib.nixpak {
-            inherit (pkgs) lib;
-            inherit pkgs;
+      packages = eachSystem (
+        pkgs:
+        {
+          rktpb = pkgs.callPackage ./fn/rktpb/package.nix { };
+          pi-sandboxed = import ./fn/pi/nixpak.nix { inherit pkgs inputs; };
+        }
+        // pkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "aarch64-linux") {
+          linux-asahi = import ./fn/asahi-kernel {
+            nixpkgs = nixpkgs-unstable;
+            overlay = inputs.apple-silicon-support-kernel.overlays.default;
           };
-        };
-      } // pkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "aarch64-linux") {
-        linux-asahi = import ./fn/asahi-kernel {
-          nixpkgs = nixpkgs-unstable;
-          overlay = inputs.apple-silicon-support-kernel.overlays.default;
-        };
-      });
+        }
+      );
 
       formatter = eachSystem (pkgs: (treefmt-nix.lib.evalModule pkgs ./treefmt.nix).config.build.wrapper);
 

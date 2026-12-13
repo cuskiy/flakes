@@ -7,7 +7,6 @@
     ./resources/default.nix
     ./software/default.nix
     ./software/pi/default.nix
-    ./software/pi/pi/default.nix
     ./software/sing-box/default.nix
     ./system/default.nix
     ./system/fonts.nix

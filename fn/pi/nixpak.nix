@@ -1,14 +1,13 @@
-{
-  pkgs,
-  piPackage,
-  mkNixPak,
-}:
+{ pkgs, inputs }:
 let
   inherit (pkgs) lib;
+  piPackage = inputs.pi.packages.${pkgs.stdenv.hostPlatform.system}.pi;
+  mkNixPak = inputs.nixpak.lib.nixpak { inherit lib pkgs; };
   caBundle = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
   pi = import ./. { inherit pkgs piPackage; };
   tools = [
     pi.chrome-cdp
+    pi.modern-web-guidance
     pkgs.bashInteractive
     pkgs.cargo
     pkgs.coreutils
@@ -46,14 +45,14 @@ let
       bubblewrap = {
         bind.rw = [
           (sloth.env "PWD")
-          (sloth.mkdir (sloth.concat' sloth.homeDir "/.cache"))
         ]
-        ++ map (dir: sloth.mkdir (sloth.concat' sloth.homeDir "/.pi/${dir}")) [
-          "cache"
-          "share"
-          "agent/memory"
-          "agent/missions"
-          "agent/sessions"
+        ++ map (dir: sloth.mkdir (sloth.concat' sloth.homeDir "/${dir}")) [
+          ".cache"
+          ".pi/cache"
+          ".pi/share"
+          ".pi/agent/memory"
+          ".pi/agent/missions"
+          ".pi/agent/sessions"
         ]
         ++ map (file: sloth.concat' sloth.homeDir "/.pi/agent/${file}") [
           "auth.json"
@@ -95,6 +94,7 @@ let
           OPENSPEC_TELEMETRY = "0";
           HOME = sloth.homeDir;
           LANG = "C.UTF-8";
+          MAGIC_CONTEXT_STORAGE_DIR = sloth.concat' sloth.homeDir "/.pi/share/magic-context";
           NIX_REMOTE = "daemon";
           NODE_EXTRA_CA_CERTS = caBundle;
           PATH = sloth.concat' (sloth.env "PATH") ":${lib.makeBinPath tools}:/run/current-system/sw/bin";

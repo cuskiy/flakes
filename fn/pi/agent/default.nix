@@ -1,4 +1,8 @@
-{ pkgs, registry, piPackage }:
+{
+  pkgs,
+  registry,
+  piPackage,
+}:
 let
   json = pkgs.formats.json { };
   bash = "${pkgs.bashInteractive}/bin/bash";
@@ -12,6 +16,7 @@ in
       defaultProvider = "deepseek";
       defaultModel = "deepseek-flash";
       defaultThinkingLevel = "high";
+      retry.maxRetries = 10000;
       defaultProjectTrust = "ask";
       defaultTools = [
         "+grep"
@@ -19,13 +24,38 @@ in
       ];
       tuiMode = "regular";
       shellPath = bash;
-      enableInstallTelemetry = false;
       enableAnalytics = false;
       lastChangelogVersion = piPackage.version;
     }
   );
+  ".pi/agent/pi-goal-x-settings.json" = json.generate "pi-goal-x-settings.json" {
+    disableTasks = true;
+    disabled = true; # Disable the completion auditor, not goal execution.
+    disableContracts = true;
+  };
+  ".mwgrc" = json.generate "mwgrc.json" {
+    telemetry = false;
+  };
+  ".config/cortexkit/magic-context.jsonc" = json.generate "magic-context.json" {
+    historian.pi = {
+      model = "deepseek/deepseek-flash";
+      thinking_level = "low";
+    };
+    prompt_surface.default = "light";
+    commit_cluster_trigger.enabled = false;
+
+    # Keep project knowledge in the repository, not in a second memory system.
+    memory = {
+      enabled = false;
+      auto_search.enabled = false;
+    };
+    embedding.provider = "off";
+    dreamer = {
+      disable = true;
+      inject_docs = false;
+    };
+  };
   ".pi/agent/AGENTS.md" = ./AGENTS.md;
-  ".pi/agent/templates" = ../templates;
   ".pi/agent/models.json" = ./models.json;
   ".pi/agent/keybindings.json" = ./keybindings.json;
   ".pi/agent/mcp.json" = json.generate "mcp.json" (
