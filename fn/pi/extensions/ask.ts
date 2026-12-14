@@ -36,7 +36,30 @@ export default function ask(pi: ExtensionAPI) {
     },
   });
 
-  // Keep the tool declaration and prompt stable when the user toggles questions.
+  pi.on("before_agent_start", ({ systemPromptOptions }) => {
+    const { toolGuidelines, toolSnippets } = systemPromptOptions;
+    const rules = toolGuidelines?.ask_user;
+    if (!rules || !toolSnippets) return;
+
+    // Keep pi-ask's question format, not its requirement to ask about every alternative.
+    if (off) {
+      toolSnippets.ask_user = "Disabled for this session";
+      toolGuidelines.ask_user = [
+        "Do not call ask_user or ask in chat. Finish independent work and report blockers.",
+      ];
+      return;
+    }
+
+    toolSnippets.ask_user = "Ask about a material decision only the user can make";
+    toolGuidelines.ask_user = [
+      "Reserve ask_user for decisions where the user's answer changes what you do next — not for choices with a conventional default or facts you can verify in the codebase yourself.",
+      ...rules.filter((rule: string) =>
+        !rule.startsWith("Use `ask_user` before") && !rule.startsWith("When multiple valid directions exist"),
+      ),
+    ];
+  });
+
+  // Enforce the switch even if the model ignores the prompt.
   pi.on("tool_call", (event) => {
     if (!off || event.toolName !== "ask_user") return;
     return {

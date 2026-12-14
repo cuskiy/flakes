@@ -2,10 +2,23 @@
   pkgs,
   registry,
   piPackage,
+  packages,
 }:
 let
   json = pkgs.formats.json { };
   bash = "${pkgs.bashInteractive}/bin/bash";
+  provider = "deepseek";
+  model = "deepseek-flash";
+
+  # Builtin children inherit only the global instructions: no ambient extensions.
+  specialist = {
+    advertise = true;
+    inheritGlobalContext = true;
+    extensions = [ ];
+  };
+  researcher = specialist // {
+    extensions = [ "${packages.pi-web-access}/lib/node_modules/pi-web-access/dist/index.js" ];
+  };
 in
 # Keys are paths relative to HOME, used to assemble pi-config.
 {
@@ -13,9 +26,22 @@ in
     registry
     // {
       "$schema" = "https://pi.dev/schemas/settings.schema.json";
-      defaultProvider = "deepseek";
-      defaultModel = "deepseek-flash";
+      defaultProvider = provider;
+      defaultModel = model;
       defaultThinkingLevel = "high";
+      subagents = {
+        defaultModel = "${provider}/${model}";
+        # Keep role-defined thinking levels and tool allowlists where available.
+        agentOverrides = {
+          delegate = specialist // { thinking = "low"; };
+          worker = specialist // { defaultReads = false; };
+          scout = specialist;
+          reviewer = specialist;
+          oracle = specialist;
+          inherit researcher;
+          evidence-auditor = researcher;
+        };
+      };
       retry.maxRetries = 10000;
       defaultProjectTrust = "ask";
       defaultTools = [
@@ -28,6 +54,10 @@ in
       lastChangelogVersion = piPackage.version;
     }
   );
+  ".pi/agent/extensions/subagent/config.json" = json.generate "subagent-config.json" {
+    toolActivation = "eager";
+    activeRunsPrompt = true;
+  };
   ".pi/agent/pi-goal-x-settings.json" = json.generate "pi-goal-x-settings.json" {
     disableTasks = true;
     disabled = true; # Disable the completion auditor, not goal execution.

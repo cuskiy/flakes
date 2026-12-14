@@ -5,7 +5,9 @@ let
     directory = ./packages;
   };
   registry = import ./registry.nix { inherit packages; };
-  configFiles = import ./agent { inherit pkgs registry piPackage; };
+  configFiles = import ./agent {
+    inherit pkgs registry piPackage packages;
+  };
 in
 packages
 // {

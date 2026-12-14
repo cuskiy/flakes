@@ -16,8 +16,6 @@ in
 
   sops.secrets = {
     deepseek_api_key = secret;
-    openscale_api_key = secret;
-    cf_relay_api_key = secret;
     github_token = secret;
   };
 }
