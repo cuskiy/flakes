@@ -29,11 +29,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797225197,
-        "narHash": "sha256-R4nWrGSXtXIoCOSXbHWmQ2vqLvWO2AdooHGvKRIylpU=",
+        "lastModified": 1797365763,
+        "narHash": "sha256-k7P1guHPLeggU4M5CdqmoJ2/6EPjvaYUTUjQCH9B7cg=",
         "owner": "nix-community",
         "repo": "nixos-apple-silicon",
-        "rev": "6617342ff9c76ec4212aea49bf57795480dc3c8c",
+        "rev": "6240823cc347dc471b2e900eafdf0253bd2f7e26",
         "type": "github"
       },
       "original": {
@@ -243,11 +243,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1796840808,
-        "narHash": "sha256-/BtPGTioJrhfoKmAmXocXl74Wx/yhWGm0HCiJ/Fvmmk=",
-        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+        "lastModified": 1797189117,
+        "narHash": "sha256-zsKOzohNknKI3FfrbWAdSFvq2di/VyGUHtca4IMzQO8=",
+        "rev": "39b5f66b5e5b20ccd09f8bb68dfb44126068fe94",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1139489.a349d4b3ce42/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1142255.39b5f66b5e5b/nixexprs.tar.zst"
       },
       "original": {
         "type": "tarball",
